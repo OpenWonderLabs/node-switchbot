@@ -25,8 +25,20 @@ function plug(options: { mac?: string, bleId?: string, bleFails?: boolean, intel
     getStatus: vi.fn(async () => ({ power: 'on' })),
   }
   const device = new WoPlugMiniUS(
-    { id: 'D83BDA1173CA', name: 'Plug', deviceType: 'Plug Mini (US)', mac: options.mac, bleId: options.bleId, connectionTypes: ['ble', 'api'] },
-    { bleConnection, apiClient, enableRetry: false, enableConnectionIntelligence: options.intelligence ?? true },
+    {
+      id: 'D83BDA1173CA',
+      name: 'Plug',
+      deviceType: 'Plug Mini (US)',
+      mac: options.mac,
+      bleId: options.bleId,
+      connectionTypes: ['ble', 'api'],
+    },
+    {
+      bleConnection,
+      apiClient,
+      enableRetry: false,
+      enableConnectionIntelligence: options.intelligence ?? true,
+    },
   )
   return { device, bleConnection, apiClient }
 }

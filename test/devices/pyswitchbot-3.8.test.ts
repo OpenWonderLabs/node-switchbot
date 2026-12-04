@@ -23,7 +23,13 @@ const hex = (value: string) => Buffer.from(value, 'hex')
 const bytes = (value: readonly number[]) => Buffer.from(value).toString('hex')
 
 function info(deviceType: string): DeviceInfo {
-  return { id: 'lock-1', name: 'Lock', deviceType, connectionTypes: ['ble'], mac: 'AA:BB:CC:DD:EE:FF' }
+  return {
+    id: 'lock-1',
+    name: 'Lock',
+    deviceType,
+    connectionTypes: ['ble'],
+    mac: 'AA:BB:CC:DD:EE:FF',
+  }
 }
 
 function withSentCommands<T extends object>(device: T) {
@@ -38,22 +44,51 @@ function withSentCommands<T extends object>(device: T) {
 
 describe('lock commands match pySwitchbot', () => {
   it('has pySwitchbot\'s command bytes for every model', () => {
-    const table = Object.fromEntries(Object.entries(LOCK_COMMANDS).map(([model, set]) => [model, {
-      lock: bytes(set.lock),
-      unlock: bytes(set.unlock),
-      unlockWithoutUnlatch: bytes(set.unlockWithoutUnlatch),
-      info: bytes(set.info),
-      enableNotifications: bytes(set.enableNotifications),
-      ...(set.halfLock ? { halfLock: bytes(set.halfLock) } : {}),
-      ...(set.batteryBays ? { batteryBays: bytes(set.batteryBays) } : {}),
-    }]))
-    const lock2 = (byte: string) => ({ lock: '570f4e0101000000', unlock: '570f4e0101000080', unlockWithoutUnlatch: '570f4e01010000a0', info: `570f4f81${byte}`, enableNotifications: `570e01001e000081${byte}` })
-    const lock1 = { lock: '570f4e01011000', unlock: '570f4e01011080', unlockWithoutUnlatch: '570f4e010110a0', info: '570f4f8101', enableNotifications: '570e01001e00008101' }
+    const table = Object.fromEntries(Object.entries(LOCK_COMMANDS).map(([model, set]) => [
+      model,
+      {
+        lock: bytes(set.lock),
+        unlock: bytes(set.unlock),
+        unlockWithoutUnlatch: bytes(set.unlockWithoutUnlatch),
+        info: bytes(set.info),
+        enableNotifications: bytes(set.enableNotifications),
+        ...(set.halfLock
+          ? {
+              halfLock: bytes(set.halfLock),
+            }
+          : {}),
+        ...(set.batteryBays
+          ? {
+              batteryBays: bytes(set.batteryBays),
+            }
+          : {}),
+      },
+    ]))
+    const lock2 = (byte: string) => ({
+      lock: '570f4e0101000000',
+      unlock: '570f4e0101000080',
+      unlockWithoutUnlatch: '570f4e01010000a0',
+      info: `570f4f81${byte}`,
+      enableNotifications: `570e01001e000081${byte}`,
+    })
+    const lock1 = {
+      lock: '570f4e01011000',
+      unlock: '570f4e01011080',
+      unlockWithoutUnlatch: '570f4e010110a0',
+      info: '570f4f8101',
+      enableNotifications: '570e01001e00008101',
+    }
     expect(table).toEqual({
       'Lock': lock1,
       'Lock Lite': lock1,
-      'Lock Pro': { ...lock2('04'), batteryBays: '570f4f0409' },
-      'Lock Ultra': { ...lock2('07'), halfLock: '570f4e0101000008' },
+      'Lock Pro': {
+        ...lock2('04'),
+        batteryBays: '570f4f0409',
+      },
+      'Lock Ultra': {
+        ...lock2('07'),
+        halfLock: '570f4e0101000008',
+      },
       'Lock Ultra Max': lock2('07'),
       'UWB Lock': lock2('07'),
       'Lock Nano': lock2('0c'),
@@ -65,11 +100,31 @@ describe('lock commands match pySwitchbot', () => {
 
   it('sends each class\'s own model commands', async () => {
     const cases: Array<[object, string, string]> = [
-      [new WoSmartLock(info('Lock')), '570f4e01011000', '570f4e01011080'],
-      [new WoSmartLockLite(info('Lock Lite')), '570f4e01011000', '570f4e01011080'],
-      [new WoSmartLockPro(info('Lock Pro')), '570f4e0101000000', '570f4e0101000080'],
-      [new WoSmartLockProWiFi(info('Lock Pro WiFi')), '570f4e0101000000', '570f4e0101000080'],
-      [new WoSmartLockVisionPro(info('Lock Vision Pro')), '570f4e0101000000', '570f4e0101000080'],
+      [
+        new WoSmartLock(info('Lock')),
+        '570f4e01011000',
+        '570f4e01011080',
+      ],
+      [
+        new WoSmartLockLite(info('Lock Lite')),
+        '570f4e01011000',
+        '570f4e01011080',
+      ],
+      [
+        new WoSmartLockPro(info('Lock Pro')),
+        '570f4e0101000000',
+        '570f4e0101000080',
+      ],
+      [
+        new WoSmartLockProWiFi(info('Lock Pro WiFi')),
+        '570f4e0101000000',
+        '570f4e0101000080',
+      ],
+      [
+        new WoSmartLockVisionPro(info('Lock Vision Pro')),
+        '570f4e0101000000',
+        '570f4e0101000080',
+      ],
     ]
     for (const [device, lockBytes, unlockBytes] of cases) {
       const sent = withSentCommands(device)
@@ -180,8 +235,12 @@ describe('lock Ultra Quick Key (pySwitchbot test_lock.py)', () => {
 
 describe('product IDs and lock advertisements in the scanner', () => {
   function parse(data: string, mfr?: string) {
-    const scanner = new BLEScanner({ noble: new EventEmitter() })
-    return (scanner as any).parseServiceData(hex(data), mfr ? hex(mfr) : undefined)
+    const scanner = new BLEScanner({
+      noble: new EventEmitter(),
+    })
+    return (scanner as any).parseServiceData(hex(data), mfr
+      ? hex(mfr)
+      : undefined)
   }
 
   it('recognises the lock family by the product ID at the end of the service data', () => {
@@ -221,7 +280,12 @@ describe('product IDs and lock advertisements in the scanner', () => {
 })
 
 describe('new device types', () => {
-  const apiDevice = { deviceId: 'api-1', deviceName: 'Device', enableCloudService: true, hubDeviceId: 'hub-1' }
+  const apiDevice = {
+    deviceId: 'api-1',
+    deviceName: 'Device',
+    enableCloudService: true,
+    hubDeviceId: 'hub-1',
+  }
 
   for (const [deviceType, className] of [
     ['Lock Ultra', 'WoSmartLockUltra'],
@@ -243,10 +307,19 @@ describe('new device types', () => {
 
 describe('bot inverse direction (pySwitchbot test_bot.py)', () => {
   function botReplying(...replies: string[]) {
-    const bot = new WoHand({ id: 'bot-1', name: 'Bot', deviceType: 'Bot', connectionTypes: ['ble'], mac: 'AA:BB:CC:DD:EE:FF' })
+    const bot = new WoHand({
+      id: 'bot-1',
+      name: 'Bot',
+      deviceType: 'Bot',
+      connectionTypes: ['ble'],
+      mac: 'AA:BB:CC:DD:EE:FF',
+    })
     const sendBLECommand = vi.fn()
     for (const reply of replies) {
-      sendBLECommand.mockResolvedValueOnce({ success: true, data: hex(reply) })
+      sendBLECommand.mockResolvedValueOnce({
+        success: true,
+        data: hex(reply),
+      })
     }
     ;(bot as any).sendBLECommand = sendBLECommand
     return { bot, sendBLECommand }
@@ -260,7 +333,10 @@ describe('bot inverse direction (pySwitchbot test_bot.py)', () => {
     await expect(bot.getModeSettings()).resolves.toEqual({ strength: 75, switchMode: true, inverseDirection: true })
   })
 
-  for (const [inverse, expected] of [[false, '57034b10'], [true, '57034b11']] as const) {
+  for (const [inverse, expected] of [
+    [false, '57034b10'],
+    [true, '57034b11'],
+  ] as const) {
     it(`sets inverse direction ${inverse}, keeping mode and strength`, async () => {
       const { bot, sendBLECommand } = botReplying(basicInfo, '01')
       await expect(bot.setInverseDirection(inverse)).resolves.toBe(true)

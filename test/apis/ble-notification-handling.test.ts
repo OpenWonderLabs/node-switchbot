@@ -32,7 +32,9 @@ describe('bLEConnection notification handling', () => {
 
   it('resolves per-command notification future and times out if not received', async () => {
     const peripheral = createPeripheralWithNotify()
-    const noble = { peripherals: [peripheral] }
+    const noble = {
+      peripherals: [peripheral],
+    }
     const connection = new BLEConnection({ noble })
     await connection.connect('AA:BB:CC:DD:EE:FF')
     // Subscribe to notifications to set up handler and log when called
@@ -62,7 +64,9 @@ describe('bLEConnection notification handling', () => {
 
   it('logs unsolicited notifications', async () => {
     const peripheral = createPeripheralWithNotify()
-    const noble = { peripherals: [peripheral] }
+    const noble = {
+      peripherals: [peripheral],
+    }
     class TestLogger extends Logger {
       constructor() {
         super('MockLogger', 4)

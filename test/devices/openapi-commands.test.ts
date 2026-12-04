@@ -10,16 +10,32 @@ import { SwitchBot } from '../../src/switchbot.js'
 
 // Create an API-only device through SwitchBot, the way discovery does, and record API commands.
 async function apiDevice(deviceType: string) {
-  const switchbot = new SwitchBot({ enableBLE: false, token: 'token', secret: 'secret', enableRetry: false })
+  const switchbot = new SwitchBot({
+    enableBLE: false,
+    token: 'token',
+    secret: 'secret',
+    enableRetry: false,
+  })
   const apiClient = switchbot.getAPIClient()!
   vi.spyOn(apiClient, 'getDevices').mockResolvedValue({
-    deviceList: [{ deviceId: 'DEVICE', deviceName: 'Test', deviceType, enableCloudService: true, hubDeviceId: 'HUB' }],
+    deviceList: [
+      {
+        deviceId: 'DEVICE',
+        deviceName: 'Test',
+        deviceType,
+        enableCloudService: true,
+        hubDeviceId: 'HUB',
+      },
+    ],
     infraredRemoteList: [],
   } as any)
   const sendCommand = vi.spyOn(apiClient, 'sendCommand').mockResolvedValue({ statusCode: 100, message: 'success', body: {} } as any)
   const [device] = await switchbot.discover({ scanBLE: false, fetchAPI: true })
   expect(device, deviceType).toBeDefined()
-  return { device: device as any, calls: () => sendCommand.mock.calls.map(([, command, parameter]) => [command, parameter]) }
+  return {
+    device: device as any,
+    calls: () => sendCommand.mock.calls.map(([, command, parameter]) => [command, parameter]),
+  }
 }
 
 describe('openAPI commands', () => {
@@ -58,19 +74,39 @@ describe('openAPI commands', () => {
     await device.setFanSpeed(4)
     await device.setPresetMode('pet')
     expect(calls()).toEqual([
-      ['setMode', { mode: 2 }],
-      ['setMode', { mode: 1 }],
-      ['setMode', { mode: 3 }],
-      ['setMode', { mode: 1, fanGear: 2 }],
-      ['setMode', { mode: 1, fanGear: 3 }],
-      ['setMode', { mode: 4 }],
+      [
+        'setMode',
+        { mode: 2 },
+      ],
+      [
+        'setMode',
+        { mode: 1 },
+      ],
+      [
+        'setMode',
+        { mode: 3 },
+      ],
+      [
+        'setMode',
+        { mode: 1, fanGear: 2 },
+      ],
+      [
+        'setMode',
+        { mode: 1, fanGear: 3 },
+      ],
+      [
+        'setMode',
+        { mode: 4 },
+      ],
     ])
   })
 
   it('rGBIC Neon Wire Rope Light sends setColor as "r:g:b"', async () => {
     const { device, calls } = await apiDevice('RGBIC Neon Wire Rope Light')
     await device.setColor(255, 128, 0)
-    expect(calls()).toEqual([['setColor', '255:128:0']])
+    expect(calls()).toEqual([
+      ['setColor', '255:128:0'],
+    ])
   })
 
   // devices/lighting/permanent-outdoor-lights.md
@@ -95,27 +131,56 @@ describe('openAPI commands', () => {
     const { device, calls } = await apiDevice('Lock Ultra')
     await device.lock()
     await device.unlock()
-    expect(calls()).toEqual([['lock', undefined], ['unlock', undefined]])
+    expect(calls()).toEqual([
+      ['lock', undefined],
+      ['unlock', undefined],
+    ])
   })
 
   it('color Bulb sends setColorTemperature in kelvin', async () => {
     const { device, calls } = await apiDevice('Color Bulb')
     await device.setColorTemp(2700, 6500, 4000)
-    expect(calls()).toEqual([['setColorTemperature', 4000]])
+    expect(calls()).toEqual([
+      ['setColorTemperature', 4000],
+    ])
   })
 
   it.each([
     ['Robot Vacuum Cleaner S1', 'start', undefined],
     ['Robot Vacuum Cleaner S1 Plus', 'start', undefined],
     ['K10+', 'start', undefined],
-    ['Robot Vacuum Cleaner S10', 'startClean', { action: 'sweep', param: { fanLevel: 1, waterLevel: 1, times: 1 } }],
-    ['Robot Vacuum Cleaner K10+ Pro Combo', 'startClean', { action: 'sweep', param: { fanLevel: 1, times: 1 } }],
-    ['Robot Vacuum Cleaner K20 Plus Pro', 'startClean', { action: 'sweep', param: { fanLevel: 1, times: 1 } }],
+    [
+      'Robot Vacuum Cleaner S10',
+      'startClean',
+      {
+        action: 'sweep',
+        param: { fanLevel: 1, waterLevel: 1, times: 1 },
+      },
+    ],
+    [
+      'Robot Vacuum Cleaner K10+ Pro Combo',
+      'startClean',
+      {
+        action: 'sweep',
+        param: { fanLevel: 1, times: 1 },
+      },
+    ],
+    [
+      'Robot Vacuum Cleaner K20 Plus Pro',
+      'startClean',
+      {
+        action: 'sweep',
+        param: { fanLevel: 1, times: 1 },
+      },
+    ],
   ])('%s starts cleaning with %s', async (type, command, parameter) => {
     const { device, calls } = await apiDevice(type)
     await device.cleanUp(1)
     await device.returnToDock(1)
-    expect(calls()).toEqual([[command, parameter], ['dock', undefined]])
+    expect(calls()).toEqual([
+      [command, parameter],
+      ['dock', undefined],
+    ])
   })
 
   it('maps every OpenAPI vacuum type to a class', () => {
@@ -164,7 +229,13 @@ describe('openAPI commands', () => {
     await device.cleanUp(1)
     await device.returnToDock(1)
     expect(calls()).toEqual([
-      ['startClean', { action: 'sweep', param: { fanLevel: 1, waterLevel: 1, times: 1 } }],
+      [
+        'startClean',
+        {
+          action: 'sweep',
+          param: { fanLevel: 1, waterLevel: 1, times: 1 },
+        },
+      ],
       ['dock', undefined],
     ])
   })
@@ -175,7 +246,13 @@ describe('openAPI commands', () => {
     const { device, calls } = await apiDevice('Robot Vacuum Cleaner K11 Plus Pro')
     await device.cleanUp(1)
     expect(calls()).toEqual([
-      ['startClean', { action: 'sweep', param: { fanLevel: 1, times: 1 } }],
+      [
+        'startClean',
+        {
+          action: 'sweep',
+          param: { fanLevel: 1, times: 1 },
+        },
+      ],
     ])
   })
 })

@@ -19,7 +19,9 @@ const CRC32_TABLE = new Uint32Array(256)
 for (let i = 0; i < 256; i++) {
   let crc = i
   for (let j = 0; j < 8; j++) {
-    crc = (crc & 1) !== 0 ? (crc >>> 1) ^ CRC32_POLYNOMIAL : (crc >>> 1)
+    crc = (crc & 1) !== 0
+      ? (crc >>> 1) ^ CRC32_POLYNOMIAL
+      : (crc >>> 1)
   }
   CRC32_TABLE[i] = crc >>> 0
 }

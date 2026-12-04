@@ -152,7 +152,10 @@ export class WoArtFrame2 extends SequenceDevice {
   private async setImageId(imageId: number): Promise<boolean> {
     const id = Buffer.alloc(2)
     id.writeUInt16LE(imageId)
-    return this.run(Buffer.from([...COMMAND_SET_IMAGE_PREFIX, ...id]), 'setImage')
+    return this.run(Buffer.from([
+      ...COMMAND_SET_IMAGE_PREFIX,
+      ...id,
+    ]), 'setImage')
   }
 
   /** Show the next stored image (OpenAPI `next` when BLE is unavailable or fails) */

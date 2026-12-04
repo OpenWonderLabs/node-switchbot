@@ -141,7 +141,10 @@ export class WoSensorTHProCO2 extends WoSensorTHPro {
   /** Read the green-to-yellow and yellow-to-red CO2 thresholds in ppm (pySwitchbot 3.13.0) */
   async getCo2LevelThresholds(): Promise<MeterProCO2LevelThresholds> {
     const data = await this.meterCommand(COMMAND_GET_CO2_LEVEL_THRESHOLDS, 'getCo2LevelThresholds', { minLength: 5 })
-    return { greenToYellowPpm: data.readUInt16BE(1), yellowToRedPpm: data.readUInt16BE(3) }
+    return {
+      greenToYellowPpm: data.readUInt16BE(1),
+      yellowToRedPpm: data.readUInt16BE(3),
+    }
   }
 
   /** Set the green-to-yellow and yellow-to-red CO2 thresholds, in 100 ppm steps (pySwitchbot 3.13.0) */
@@ -167,14 +170,18 @@ export class WoSensorTHProCO2 extends WoSensorTHPro {
         humidity: bleData.humidity || 0,
         temperatureScale: bleData.fahrenheit ? 'f' : 'c',
         battery: bleData.battery,
-        ...(typeof bleData.co2 === 'number' ? { co2: bleData.co2 } : {}),
+        ...(typeof bleData.co2 === 'number'
+          ? { co2: bleData.co2 }
+          : {}),
         updatedAt: new Date(),
       }),
       (apiStatus) => {
         // Accept only a finite number. Number(null) is 0, so coercing would
         // turn a missing reading into a plausible-looking 0 ppm.
         const rawCo2 = (apiStatus as { CO2?: unknown }).CO2
-        const co2 = typeof rawCo2 === 'number' && Number.isFinite(rawCo2) ? rawCo2 : undefined
+        const co2 = typeof rawCo2 === 'number' && Number.isFinite(rawCo2)
+          ? rawCo2
+          : undefined
         return {
           deviceId: this.info.id,
           connectionType: 'api',
@@ -182,7 +189,9 @@ export class WoSensorTHProCO2 extends WoSensorTHPro {
           humidity: apiStatus.humidity || 0,
           battery: apiStatus.battery,
           version: apiStatus.version,
-          ...(co2 === undefined ? {} : { co2 }),
+          ...(co2 === undefined
+            ? {}
+            : { co2 }),
           updatedAt: new Date(),
         }
       },

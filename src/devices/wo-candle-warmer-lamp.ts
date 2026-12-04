@@ -20,14 +20,18 @@ export class WoCandleWarmerLamp extends SwitchBotDevice {
         connectionType: 'ble',
         updatedAt: new Date(),
         power: bleData.state ? 'on' : 'off',
-        brightness: typeof bleData.brightness === 'number' ? bleData.brightness : undefined,
+        brightness: typeof bleData.brightness === 'number'
+          ? bleData.brightness
+          : undefined,
       }),
       apiStatus => ({
         deviceId: this.info.id,
         connectionType: 'api',
         updatedAt: new Date(),
         power: apiStatus.power,
-        brightness: typeof apiStatus.brightness === 'number' ? apiStatus.brightness : undefined,
+        brightness: typeof apiStatus.brightness === 'number'
+          ? apiStatus.brightness
+          : undefined,
       }),
     )
   }

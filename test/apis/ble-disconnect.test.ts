@@ -42,9 +42,24 @@ function createPeripheral() {
 
 function setup() {
   const peripheral = createPeripheral()
-  const logger = { debug: vi.fn(), info: vi.fn(), warn: vi.fn(), error: vi.fn() }
-  const connection = new BLEConnection({ noble: { peripherals: [peripheral] }, logger: logger as any })
-  return { peripheral, logger, connection, internal: connection as any }
+  const logger = {
+    debug: vi.fn(),
+    info: vi.fn(),
+    warn: vi.fn(),
+    error: vi.fn(),
+  }
+  const connection = new BLEConnection({
+    noble: {
+      peripherals: [peripheral],
+    },
+    logger: logger as any,
+  })
+  return {
+    peripheral,
+    logger,
+    connection,
+    internal: connection as any,
+  }
 }
 
 describe('bLEConnection disconnects', () => {

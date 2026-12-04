@@ -22,12 +22,19 @@ export interface AirPurifierAPIMode {
 
 /** `setMode('auto' | 'manual' | 'sleep')` */
 export function airPurifierModeParameter(mode: 'auto' | 'manual' | 'sleep'): AirPurifierAPIMode {
-  return { auto: { mode: 2 }, manual: { mode: 1 }, sleep: { mode: 3 } }[mode] as AirPurifierAPIMode
+  return {
+    auto: { mode: 2 },
+    manual: { mode: 1 },
+    sleep: { mode: 3 },
+  }[mode] as AirPurifierAPIMode
 }
 
 /** `setFanSpeed(1-4)`; OpenAPI fan gears go up to 3 */
 export function airPurifierFanParameter(speed: number): AirPurifierAPIMode {
-  return { mode: 1, fanGear: Math.min(3, Math.max(1, Math.round(speed))) }
+  return {
+    mode: 1,
+    fanGear: Math.min(3, Math.max(1, Math.round(speed))),
+  }
 }
 
 /** `setPresetMode(level_1 | level_2 | level_3 | auto | sleep | pet)` */
@@ -62,13 +69,19 @@ export async function resetAirPurifierFilterUsage(device: { encrypted: boolean, 
   }
 
   const reset = await device.send(DEVICE_COMMANDS.AIR_PURIFIER.RESET_FILTER_USAGE, { retry: false, validateResponse: false })
-  const resetReply = Buffer.isBuffer(reset.data) ? reset.data : undefined
+  const resetReply = Buffer.isBuffer(reset.data)
+    ? reset.data
+    : undefined
   if (!reset.success || resetReply?.[0] !== 0x01) {
-    throw new CommandFailedError(`Filter usage reset was rejected${reset.error ? `: ${reset.error}` : ''}`, 'ble')
+    throw new CommandFailedError(`Filter usage reset was rejected${reset.error
+      ? `: ${reset.error}`
+      : ''}`, 'ble')
   }
 
   const read = await device.send(DEVICE_COMMANDS.AIR_PURIFIER.READ_FILTER_USAGE, { validateResponse: false })
-  const reply = Buffer.isBuffer(read.data) ? read.data : undefined
+  const reply = Buffer.isBuffer(read.data)
+    ? read.data
+    : undefined
   if (!read.success || !reply || reply.length < 3) {
     throw new CommandFailedError('Reset was sent, but filter usage could not be verified. Check the device before retrying', 'ble')
   }

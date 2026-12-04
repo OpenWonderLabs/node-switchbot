@@ -28,7 +28,19 @@ describe('woRelaySwitch1', () => {
         return {
           success: true,
           connectionType: 'ble' as const,
-          data: Buffer.from([0x57, 0x02, 0x01, 0x00, 0x00, 0x08, 0xFC, 0x00, 0xC8, 0x01, 0x2C]),
+          data: Buffer.from([
+            0x57,
+            0x02,
+            0x01,
+            0x00,
+            0x00,
+            0x08,
+            0xFC,
+            0x00,
+            0xC8,
+            0x01,
+            0x2C,
+          ]),
         }
       }
       // If parsePowerMonitoringData is needed, define it here

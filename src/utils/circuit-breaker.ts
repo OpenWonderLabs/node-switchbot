@@ -195,7 +195,9 @@ export class CircuitBreaker {
    */
   getFailureRate(): number {
     const total = this.successCount + this.failureCount
-    return total === 0 ? 0 : this.failureCount / total
+    return total === 0
+      ? 0
+      : this.failureCount / total
   }
 
   /**
@@ -208,7 +210,9 @@ export class CircuitBreaker {
       state: this.state,
       successCount: this.successCount,
       failureCount: this.failureCount,
-      successRate: totalRequests === 0 ? 1 : this.successCount / totalRequests,
+      successRate: totalRequests === 0
+        ? 1
+        : this.successCount / totalRequests,
       totalRequests,
       lastFailureTime: this.lastFailureTime,
       lastRecoveryTime: this.lastRecoveryTime,
