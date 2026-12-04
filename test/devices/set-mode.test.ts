@@ -38,7 +38,11 @@ describe('switchBotDevice.setMode', () => {
     device.setSendBLECommand(vi.fn().mockResolvedValue({ success: true, mode: 'auto' }))
     const result = await device.setMode('auto')
     expect(result.success).toBe(true)
-    expect((device as any).sendBLECommand).toHaveBeenCalledWith([0x57, 0x03, expect.any(Number)])
+    expect((device as any).sendBLECommand).toHaveBeenCalledWith([
+      0x57,
+      0x03,
+      expect.any(Number),
+    ])
   })
 
   it('sends API command if API is available', async () => {

@@ -25,8 +25,13 @@ const LOCK_COMMAND_OK = new Set([0x01, 0x06])
  * the left and right bay, bit 7 set when a battery is present and bits 0-6 its level.
  */
 export function parseLockBatteryBays(reply: Buffer): LockBatteryBays {
-  const bay = (value: number) => (value & 0x80) !== 0 ? value & 0x7F : undefined
-  return { leftBattery: bay(reply[1]), rightBattery: bay(reply[2]) }
+  const bay = (value: number) => (value & 0x80) !== 0
+    ? value & 0x7F
+    : undefined
+  return {
+    leftBattery: bay(reply[1]),
+    rightBattery: bay(reply[2]),
+  }
 }
 
 /**

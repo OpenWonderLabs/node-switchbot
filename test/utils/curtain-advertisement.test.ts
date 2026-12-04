@@ -68,7 +68,9 @@ describe('parseCurtainAdvertisement (pySwitchbot fixtures)', () => {
 
 describe('curtain advertisements in the scanner', () => {
   function scan(...adverts: Array<{ mfr?: Buffer, serviceData?: Array<{ uuid: string, data: Buffer }> }>) {
-    const scanner = new BLEScanner({ noble: new EventEmitter() }) as any
+    const scanner = new BLEScanner({
+      noble: new EventEmitter(),
+    }) as any
     const seen: any[] = []
     scanner.on('discover', (advertisement: any) => seen.push(advertisement.serviceData))
     for (const { mfr, serviceData = [] } of adverts) {
@@ -77,7 +79,10 @@ describe('curtain advertisements in the scanner', () => {
         address: 'aa:bb:cc:dd:ee:ff',
         rssi: -80,
         connectable: true,
-        advertisement: { manufacturerData: mfr && Buffer.concat([hex('6909'), mfr]), serviceData },
+        advertisement: { manufacturerData: mfr && Buffer.concat([
+          hex('6909'),
+          mfr,
+        ]), serviceData },
       })
     }
     return seen
@@ -88,15 +93,38 @@ describe('curtain advertisements in the scanner', () => {
   // data, so the first advertisement is ignored and the second one identifies it.
   it('identifies a Curtain 3 from the first advertisement with service data', () => {
     const seen = scan(
-      { mfr: bytes('\xAA\xBB\xCC\xDD\xEE\xFF\x07\x03S\x11\x04\x01d') },
-      { mfr: bytes('\xCF;Zwu\x0C\x19\x0B\x00\x11D\x006'), serviceData: [{ uuid: 'fd3d', data: bytes('{\xC06\x00\x11D') }] },
+      {
+        mfr: bytes('\xAA\xBB\xCC\xDD\xEE\xFF\x07\x03S\x11\x04\x01d'),
+      },
+      {
+        mfr: bytes('\xCF;Zwu\x0C\x19\x0B\x00\x11D\x006'),
+        serviceData: [
+          {
+            uuid: 'fd3d',
+            data: bytes('{\xC06\x00\x11D'),
+          },
+        ],
+      },
     )
     expect(seen).toHaveLength(1)
-    expect(seen[0]).toMatchObject({ model: '{', modelName: 'Curtain3', position: 0, calibration: true, battery: 54 })
+    expect(seen[0]).toMatchObject({
+      model: '{',
+      modelName: 'Curtain3',
+      position: 0,
+      calibration: true,
+      battery: 54,
+    })
   })
 
   it('accepts the legacy 0x0D00 service UUID', () => {
-    const seen = scan({ serviceData: [{ uuid: '00000d00-0000-1000-8000-00805f9b34fb', data: bytes('c\xD0\xCEd\x11\x04') }] })
+    const seen = scan({
+      serviceData: [
+        {
+          uuid: '00000d00-0000-1000-8000-00805f9b34fb',
+          data: bytes('c\xD0\xCEd\x11\x04'),
+        },
+      ],
+    })
     expect(seen).toHaveLength(1)
     expect(seen[0]).toMatchObject({ modelName: 'Curtain', position: 100, battery: 78 })
   })

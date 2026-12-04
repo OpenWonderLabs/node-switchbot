@@ -70,7 +70,9 @@ export function parseQuickKeyConfig(config: number): QuickKeySettings {
     manualUnlockLinkage: (config & (1 << 4)) !== 0,
     enabled: (config & (1 << 3)) !== 0,
     doublePress: (config & (1 << 2)) !== 0,
-    function: functionBits in QuickKeyFunction ? functionBits as QuickKeyFunction : undefined,
+    function: functionBits in QuickKeyFunction
+      ? functionBits as QuickKeyFunction
+      : undefined,
   }
 }
 
@@ -100,7 +102,12 @@ export function buildQuickKeyCommand(update: QuickKeyUpdate): Buffer {
   if (updateFields === 0 && motorSpeed === 0xFF) {
     throw new RangeError('setQuickKey needs at least one setting to change')
   }
-  return Buffer.from([...LOCK_QUICK_KEY_SET_PREFIX, updateFields, value, motorSpeed])
+  return Buffer.from([
+    ...LOCK_QUICK_KEY_SET_PREFIX,
+    updateFields,
+    value,
+    motorSpeed,
+  ])
 }
 
 /**
@@ -143,7 +150,12 @@ export class WoSmartLockUltra extends WoSmartLockPro {
       this.logger.error('Invalid Quick Key response', reply?.toString('hex'))
       return undefined
     }
-    return { ...parseQuickKeyConfig(reply[1]), motorSpeed: reply.length > 3 ? reply[3] : undefined }
+    return {
+      ...parseQuickKeyConfig(reply[1]),
+      motorSpeed: reply.length > 3
+        ? reply[3]
+        : undefined,
+    }
   }
 
   /**
@@ -168,7 +180,10 @@ export class WoSmartLockUltra extends WoSmartLockPro {
       return false
     }
     const confirmed = parseQuickKeyConfig(reply[1])
-    const mismatches = [...BOOLEAN_BITS.map(([setting]) => setting), 'function' as const]
+    const mismatches = [
+      ...BOOLEAN_BITS.map(([setting]) => setting),
+      'function' as const,
+    ]
       .filter(setting => update[setting] !== undefined && confirmed[setting] !== update[setting])
     for (const setting of mismatches) {
       this.logger.error(`Quick Key ${setting} was not applied`, { requested: update[setting], reported: confirmed[setting] })

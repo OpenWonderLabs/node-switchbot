@@ -151,7 +151,13 @@ describe('lockStateFromStatus', () => {
   })
 
   it('has no state for values pySwitchbot does not define', () => {
-    expect([8, 11, 13, 14, 15].map(lockStateFromStatus)).toEqual([undefined, undefined, undefined, undefined, undefined])
+    expect([8, 11, 13, 14, 15].map(lockStateFromStatus)).toEqual([
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+    ])
     expect(isKnownLockStatus(7)).toBe(true)
     expect(isKnownLockStatus(11)).toBe(false)
   })

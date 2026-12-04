@@ -39,7 +39,9 @@ export function extractDeviceOptionsFromConfig(config: SwitchBotConfig): Record<
 }
 
 export function deepMerge<T extends Record<string, any>>(oldObj: T, newObj: Partial<T>): T {
-  const result: any = Array.isArray(oldObj) ? [...oldObj] : { ...oldObj }
+  const result: any = Array.isArray(oldObj)
+    ? [...oldObj]
+    : { ...oldObj }
   for (const key of Object.keys(newObj)) {
     const newVal = newObj[key]
     const oldVal = oldObj[key]
@@ -236,7 +238,9 @@ export async function retry<T>(
       lastError = error as Error
 
       if (attempt < maxAttempts) {
-        const waitTime = backoff ? delayMs * attempt : delayMs
+        const waitTime = backoff
+          ? delayMs * attempt
+          : delayMs
         onRetry?.(attempt, lastError)
         await delay(waitTime)
       }

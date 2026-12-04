@@ -22,7 +22,12 @@ function device(opts: {
   const d = Object.create(SwitchBotDevice.prototype) as any
   d.preferredConnection = opts.preferred
   d.enableFallback = true
-  d.logger = { warn: vi.fn(), debug: vi.fn(), info: vi.fn(), error: vi.fn() }
+  d.logger = {
+    warn: vi.fn(),
+    debug: vi.fn(),
+    info: vi.fn(),
+    error: vi.fn(),
+  }
   d.hasBLE = () => opts.hasBLE
   d.hasAPI = () => opts.hasAPI
   d.getBLEStatus = async () => {
@@ -48,8 +53,18 @@ describe('getStatusWithFallback transport selection', () => {
   })
 
   it('falls back to the other transport when the preferred one fails', async () => {
-    await expect(device({ preferred: 'ble', hasBLE: true, hasAPI: true, bleThrows: true }).callStatus()).resolves.toEqual({ via: 'api' })
-    await expect(device({ preferred: 'api', hasBLE: true, hasAPI: true, apiThrows: true }).callStatus()).resolves.toEqual({ via: 'ble' })
+    await expect(device({
+      preferred: 'ble',
+      hasBLE: true,
+      hasAPI: true,
+      bleThrows: true,
+    }).callStatus()).resolves.toEqual({ via: 'api' })
+    await expect(device({
+      preferred: 'api',
+      hasBLE: true,
+      hasAPI: true,
+      apiThrows: true,
+    }).callStatus()).resolves.toEqual({ via: 'ble' })
   })
 
   // An API-only device that prefers BLE previously matched neither branch and
@@ -76,8 +91,17 @@ describe('getStatusWithFallback transport selection', () => {
 describe('a real device discovered over the API only', () => {
   it('reads its status through the API', async () => {
     const device = new WoSensorTH(
-      { id: 'B0E9FED044E3', name: 'Meter', deviceType: 'Meter', connectionTypes: ['api'] } as any,
-      { apiClient: { getStatus: async () => ({ temperature: 22.7, humidity: 59, battery: 100 }) } } as any,
+      {
+        id: 'B0E9FED044E3',
+        name: 'Meter',
+        deviceType: 'Meter',
+        connectionTypes: ['api'],
+      } as any,
+      {
+        apiClient: {
+          getStatus: async () => ({ temperature: 22.7, humidity: 59, battery: 100 }),
+        },
+      } as any,
     )
 
     expect(device.hasBLE()).toBe(false)

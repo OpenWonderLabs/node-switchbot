@@ -58,7 +58,17 @@ export class WoRGBICBulb extends WoBulb implements RGBICBulbCommands {
 
     // Command format for segment color: varies by device
     // Using extended command format: 0x57 0x0F 0x47 0x01 0x13 SEG_ID R G B
-    const bleCommand = [0x57, 0x0F, 0x47, 0x01, 0x13, segId, r, g, b]
+    const bleCommand = [
+      0x57,
+      0x0F,
+      0x47,
+      0x01,
+      0x13,
+      segId,
+      r,
+      g,
+      b,
+    ]
 
     const result = await this.sendCommand(
       bleCommand,
@@ -84,7 +94,16 @@ export class WoRGBICBulb extends WoBulb implements RGBICBulbCommands {
     const effectSpeed = clamp(speed, 1, 100)
 
     // Command format for segment effect: 0x57 0x0F 0x47 0x01 0x14 SEG_ID EFFECT_ID SPEED
-    const bleCommand = [0x57, 0x0F, 0x47, 0x01, 0x14, segId, effectId, effectSpeed]
+    const bleCommand = [
+      0x57,
+      0x0F,
+      0x47,
+      0x01,
+      0x14,
+      segId,
+      effectId,
+      effectSpeed,
+    ]
 
     const result = await this.sendCommand(
       bleCommand,

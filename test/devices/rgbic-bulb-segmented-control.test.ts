@@ -34,7 +34,17 @@ describe('rgbic bulb segmented control (Task 6.2)', () => {
       const result = await rgbic.setSegmentColor(0, 255, 0, 0) // Red segment 0
       expect(result).toBe(true)
       expect(sendCommand).toHaveBeenCalledWith(
-        expect.arrayContaining([0x57, 0x0F, 0x47, 0x01, 0x13, 0, 255, 0, 0]),
+        expect.arrayContaining([
+          0x57,
+          0x0F,
+          0x47,
+          0x01,
+          0x13,
+          0,
+          255,
+          0,
+          0,
+        ]),
         'setSegmentColor',
         'seg0:255:0:0',
       )
@@ -45,7 +55,17 @@ describe('rgbic bulb segmented control (Task 6.2)', () => {
       const result = await rgbic.setSegmentColor(0, 300, -50, 256)
       expect(result).toBe(true)
       expect(sendCommand).toHaveBeenCalledWith(
-        expect.arrayContaining([0x57, 0x0F, 0x47, 0x01, 0x13, 0, 255, 0, 255]),
+        expect.arrayContaining([
+          0x57,
+          0x0F,
+          0x47,
+          0x01,
+          0x13,
+          0,
+          255,
+          0,
+          255,
+        ]),
         'setSegmentColor',
         'seg0:255:0:255',
       )
@@ -66,7 +86,17 @@ describe('rgbic bulb segmented control (Task 6.2)', () => {
       const result = await rgbic.setSegmentColor(1, 0, 128, 255) // Blue-green
       expect(result).toBe(true)
       expect(sendCommand).toHaveBeenCalledWith(
-        expect.arrayContaining([0x57, 0x0F, 0x47, 0x01, 0x13, 1, 0, 128, 255]),
+        expect.arrayContaining([
+          0x57,
+          0x0F,
+          0x47,
+          0x01,
+          0x13,
+          1,
+          0,
+          128,
+          255,
+        ]),
         'setSegmentColor',
         'seg1:0:128:255',
       )
@@ -90,7 +120,16 @@ describe('rgbic bulb segmented control (Task 6.2)', () => {
       const result = await rgbic.setSegmentEffect(1, 'rainbow', 75)
       expect(result).toBe(true)
       expect(sendCommand).toHaveBeenCalledWith(
-        expect.arrayContaining([0x57, 0x0F, 0x47, 0x01, 0x14, 1, 0x06, 75]), // rainbow = 0x06
+        expect.arrayContaining([
+          0x57,
+          0x0F,
+          0x47,
+          0x01,
+          0x14,
+          1,
+          0x06,
+          75,
+        ]), // rainbow = 0x06
         'setSegmentEffect',
         'seg1:rainbow:75',
       )

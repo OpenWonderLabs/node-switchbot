@@ -33,7 +33,12 @@ function apiDevice(apiStatus: Record<string, unknown>) {
 
 describe('woSensorTHProCO2', () => {
   it('surfaces the CO2 reading from the OpenAPI status', async () => {
-    const status = await apiDevice({ temperature: 22.7, humidity: 55, battery: 100, CO2: 483 }).getStatus()
+    const status = await apiDevice({
+      temperature: 22.7,
+      humidity: 55,
+      battery: 100,
+      CO2: 483,
+    }).getStatus()
 
     expect(status.co2).toBe(483)
     expect(status.temperature).toBe(22.7)
@@ -51,8 +56,14 @@ describe('woSensorTHProCO2', () => {
   // so a placeholder would be indistinguishable from a working sensor.
   it.each([
     ['absent', {}],
-    ['null', { CO2: null }],
-    ['non-numeric', { CO2: 'n/a' }],
+    [
+      'null',
+      { CO2: null },
+    ],
+    [
+      'non-numeric',
+      { CO2: 'n/a' },
+    ],
   ])('omits co2 when the API value is %s', async (_label, extra) => {
     const status = await apiDevice({ temperature: 20, humidity: 40, ...extra }).getStatus()
 
@@ -62,9 +73,17 @@ describe('woSensorTHProCO2', () => {
 
   it('still maps temperature and humidity on the BLE path', async () => {
     const device = Object.create(WoSensorTHProCO2.prototype) as any
-    device.info = { ...INFO, connectionTypes: ['ble'] }
+    device.info = {
+      ...INFO,
+      connectionTypes: ['ble'],
+    }
     device.getStatusWithFallback = async (ble: (d: any) => unknown) =>
-      ble({ temperature: 21.5, humidity: 48, fahrenheit: false, battery: 90 })
+      ble({
+        temperature: 21.5,
+        humidity: 48,
+        fahrenheit: false,
+        battery: 90,
+      })
 
     const status = await device.getStatus()
 
@@ -91,7 +110,11 @@ describe('a real Meter Pro (CO2) discovered over the API', () => {
     }
     const device = new WoSensorTHProCO2(
       { ...INFO },
-      { apiClient: { getStatus: async () => apiBody } } as any,
+      {
+        apiClient: {
+          getStatus: async () => apiBody,
+        },
+      } as any,
     )
 
     const status = await device.getStatus()

@@ -119,12 +119,16 @@ function parseLite(data: Buffer | undefined, mfr: Buffer): LockAdvertisement | u
   }
   return withState((mfr[7] & 0b01110000) >> 4, {
     sequenceNumber: mfr[6],
-    battery: data && data.length >= 3 ? data[2] & 0x7F : undefined,
+    battery: data && data.length >= 3
+      ? data[2] & 0x7F
+      : undefined,
     calibration: (mfr[7] & 0b10000000) !== 0,
     updateFromSecondaryLock: (mfr[7] & 0b00001000) !== 0,
     doubleLockMode: (mfr[8] & 0b10000000) !== 0,
     unlockedAlarm: (mfr[8] & 0b00010000) !== 0,
-    nightLatch: mfr.length > 9 ? (mfr[9] & 0b00000001) !== 0 : false,
+    nightLatch: mfr.length > 9
+      ? (mfr[9] & 0b00000001) !== 0
+      : false,
   })
 }
 

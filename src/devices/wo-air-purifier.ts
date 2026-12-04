@@ -23,7 +23,9 @@ export class WoAirPurifier extends SequenceDevice implements AirPurifierCommands
    * Encrypts a command if encryption is required for this device
    */
   private maybeEncryptCommand(cmd: Buffer | readonly number[]): Buffer {
-    const arr = Buffer.isBuffer(cmd) ? cmd : Buffer.from([...cmd])
+    const arr = Buffer.isBuffer(cmd)
+      ? cmd
+      : Buffer.from([...cmd])
     // With a key id the BLE transport encrypts (pySwitchbot protocol); do not encrypt twice
     if (this.info.keyId) {
       return arr

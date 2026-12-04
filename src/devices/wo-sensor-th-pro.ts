@@ -268,7 +268,9 @@ export function encodeMeterProTemperature(temperatureC: number): [number, number
 
 function decodeThresholdTemperature(signedDegrees: number, tenths: number): number {
   const magnitude = (signedDegrees & 0x7F) * 10 + tenths
-  return ((signedDegrees & 0x80) ? magnitude : -magnitude) / 10 || 0
+  return ((signedDegrees & 0x80)
+    ? magnitude
+    : -magnitude) / 10 || 0
 }
 
 /** [high, humid, tenths high << 4 | tenths low, low, dry] -> [low C, high C, dry %, humid %] */
@@ -295,7 +297,13 @@ function encodeTemperatureHumidityLimits(temperatureLowC: number, temperatureHig
   if ([humidityLow, humidityHigh].some(limit => !isInteger(limit) || limit < 0 || limit > 99)) {
     throw new RangeError('Humidity limits must be integers from 0 to 99')
   }
-  return Buffer.from([high, humidityHigh, (highTenths << 4) | lowTenths, low, humidityLow])
+  return Buffer.from([
+    high,
+    humidityHigh,
+    (highTenths << 4) | lowTenths,
+    low,
+    humidityLow,
+  ])
 }
 
 function encodeWeatherHumidity(humidity: number): number {
@@ -318,7 +326,9 @@ export function coerceEnum<E extends Record<string, string | number>>(enumObject
 }
 
 function enumOrUndefined<E extends Record<string, string | number>>(enumObject: E, value: number): E[keyof E] | undefined {
-  return typeof (enumObject as Record<number, unknown>)[value] === 'string' ? value as E[keyof E] : undefined
+  return typeof (enumObject as Record<number, unknown>)[value] === 'string'
+    ? value as E[keyof E]
+    : undefined
 }
 
 /** A MAC address as 12 lowercase hex digits, all zeros when empty */
@@ -386,7 +396,9 @@ export class WoSensorTHPro extends WoSensorTH {
     }
     const reply: Buffer | undefined = result.data
     if (!reply || reply.length === 0 || reply[0] !== 1) {
-      throw this.operationError(`Unexpected response code for ${operation} (result=${reply && reply.length > 0 ? reply.toString('hex') : 'None'})`)
+      throw this.operationError(`Unexpected response code for ${operation} (result=${reply && reply.length > 0
+        ? reply.toString('hex')
+        : 'None'})`)
     }
     if (options.minLength !== undefined && reply.length < options.minLength) {
       throw this.operationError(`Unexpected response len for ${operation}, wanted at least ${options.minLength} (result=${reply.toString('hex')})`)
@@ -408,7 +420,14 @@ export class WoSensorTHPro extends WoSensorTH {
       throw this.operationError(`Invalid comfort level response (result=${data.toString('hex')})`)
     }
     const [temperatureLowC, temperatureHighC, humidityLow, humidityHigh] = limits
-    return { custom: mode === 1, temperatureLowC, temperatureHighC, humidityLow, humidityHigh, status: data[7] & 0x03 }
+    return {
+      custom: mode === 1,
+      temperatureLowC,
+      temperatureHighC,
+      humidityLow,
+      humidityHigh,
+      status: data[7] & 0x03,
+    }
   }
 
   /**
@@ -477,7 +496,10 @@ export class WoSensorTHPro extends WoSensorTH {
     if (mode === undefined) {
       throw this.operationError(`Unknown alarm mode ${hex2(data[2])}`)
     }
-    return { mode, volume: enumOrUndefined(MeterProAlarmVolume, data[1]) }
+    return {
+      mode,
+      volume: enumOrUndefined(MeterProAlarmVolume, data[1]),
+    }
   }
 
   /** Set the local alarm mode and, when given, the buzzer volume (pySwitchbot 3.15.0) */
@@ -503,8 +525,12 @@ export class WoSensorTHPro extends WoSensorTH {
     const temperature = ((result[1] & 0x7F) * 10 + tenths) / 10
     // A zero correction comes back with the sign bit cleared
     return {
-      temperature: (result[1] & 0x80) ? temperature : -temperature || 0,
-      humidity: (result[2] & 0x80) ? humidity : -humidity || 0,
+      temperature: (result[1] & 0x80)
+        ? temperature
+        : -temperature || 0,
+      humidity: (result[2] & 0x80)
+        ? humidity
+        : -humidity || 0,
     }
   }
 
@@ -514,7 +540,9 @@ export class WoSensorTHPro extends WoSensorTH {
     if (!isInteger(humidity) || Math.abs(humidity) > MAX_HUMIDITY_CALIBRATION) {
       throw this.operationError(`Humidity calibration must be an integer within ±${MAX_HUMIDITY_CALIBRATION}, got ${JSON.stringify(humidity)}`)
     }
-    const humidityByte = Math.abs(humidity) | (humidity >= 0 ? 0x80 : 0)
+    const humidityByte = Math.abs(humidity) | (humidity >= 0
+      ? 0x80
+      : 0)
     await this.meterCommand(`${COMMAND_SET_CALIBRATION}${hex2(temperatureByte)}${hex2(humidityByte)}${hex2(decimal)}`, 'setCalibration')
   }
 
@@ -527,16 +555,24 @@ export class WoSensorTHPro extends WoSensorTH {
     // [data update interval u16][date format][reserved][battery icon]
     const result = await this.meterCommand(COMMAND_GET_DISPLAY_SETTINGS, 'getDisplaySettings', { minLength: 15 })
     const zone = (icon: number, source: number, mac: Buffer): MeterProZoneSettings => ({
-      icon: icon !== 0 && icon !== KEEP_ICON ? icon : undefined,
+      icon: icon !== 0 && icon !== KEEP_ICON
+        ? icon
+        : undefined,
       source,
       sourceMac: formatMac(mac),
     })
     return {
       middle: zone(result[1] >> 4, result[2] >> 4, result.subarray(3, 9)),
       bottom: zone(result[1] & 0x0F, result[2] & 0x0F, result.subarray(9, 15)),
-      dataUpdateInterval: result.length >= 17 ? result.readUInt16BE(15) : undefined,
-      dateFormat: result.length >= 18 && (result[17] === 0 || result[17] === 1) ? result[17] : undefined,
-      batteryIconAlways: result.length >= 20 && (result[19] === 0 || result[19] === 1) ? result[19] === 1 : undefined,
+      dataUpdateInterval: result.length >= 17
+        ? result.readUInt16BE(15)
+        : undefined,
+      dateFormat: result.length >= 18 && (result[17] === 0 || result[17] === 1)
+        ? result[17]
+        : undefined,
+      batteryIconAlways: result.length >= 20 && (result[19] === 0 || result[19] === 1)
+        ? result[19] === 1
+        : undefined,
     }
   }
 
@@ -550,7 +586,9 @@ export class WoSensorTHPro extends WoSensorTH {
     const [zoneValue, sourceValue, iconValue, mac] = this.checked(() => [
       coerceEnum(MeterProDisplayZone, zone, 'Display zone', 'MeterProDisplayZone'),
       coerceEnum(MeterProDisplaySource, source, 'Display source', 'MeterProDisplaySource'),
-      icon === undefined ? KEEP_ZONE_ICON : coerceEnum(MeterProZoneIcon, icon, 'Zone icon', 'MeterProZoneIcon'),
+      icon === undefined
+        ? KEEP_ZONE_ICON
+        : coerceEnum(MeterProZoneIcon, icon, 'Zone icon', 'MeterProZoneIcon'),
       macHex(sourceMac),
     ] as const)
     const sourceName = MeterProDisplaySource[sourceValue]
@@ -566,8 +604,12 @@ export class WoSensorTHPro extends WoSensorTH {
   /** Set the indoor/outdoor icons of both zones; undefined keeps an icon (pySwitchbot 3.14.0) */
   async setZoneIcons(middle?: MeterProZoneIcon, bottom?: MeterProZoneIcon): Promise<void> {
     const [middleByte, bottomByte] = this.checked(() => [
-      middle === undefined ? KEEP_ICON : coerceEnum(MeterProZoneIcon, middle, 'Middle icon', 'MeterProZoneIcon'),
-      bottom === undefined ? KEEP_ICON : coerceEnum(MeterProZoneIcon, bottom, 'Bottom icon', 'MeterProZoneIcon'),
+      middle === undefined
+        ? KEEP_ICON
+        : coerceEnum(MeterProZoneIcon, middle, 'Middle icon', 'MeterProZoneIcon'),
+      bottom === undefined
+        ? KEEP_ICON
+        : coerceEnum(MeterProZoneIcon, bottom, 'Bottom icon', 'MeterProZoneIcon'),
     ] as const)
     await this.meterCommand(`${COMMAND_SET_ZONE_ICONS}${hex2(middleByte)}${hex2(bottomByte)}`, 'setZoneIcons')
   }
@@ -603,8 +645,12 @@ export class WoSensorTHPro extends WoSensorTH {
     const result = await this.meterCommand(COMMAND_GET_BUTTON_FUNCTIONS, 'getButtonFunctions', { minLength: 3 })
     // The protocol enables unit switching with 0x00 and source switching with 0x01
     return {
-      unitSwitch: result[1] === 0 || result[1] === 1 ? result[1] === 0 : undefined,
-      sourceSwitch: result[2] === 0 || result[2] === 1 ? result[2] === 1 : undefined,
+      unitSwitch: result[1] === 0 || result[1] === 1
+        ? result[1] === 0
+        : undefined,
+      sourceSwitch: result[2] === 0 || result[2] === 1
+        ? result[2] === 1
+        : undefined,
     }
   }
 
@@ -616,8 +662,12 @@ export class WoSensorTHPro extends WoSensorTH {
     if (sourceSwitch !== undefined) {
       this.checkBoolean(sourceSwitch, 'sourceSwitch')
     }
-    const unitByte = unitSwitch === undefined ? KEEP_BUTTON_FUNCTION : (unitSwitch ? 0x00 : 0x01)
-    const sourceByte = sourceSwitch === undefined ? KEEP_BUTTON_FUNCTION : (sourceSwitch ? 0x01 : 0x00)
+    const unitByte = unitSwitch === undefined
+      ? KEEP_BUTTON_FUNCTION
+      : (unitSwitch ? 0x00 : 0x01)
+    const sourceByte = sourceSwitch === undefined
+      ? KEEP_BUTTON_FUNCTION
+      : (sourceSwitch ? 0x01 : 0x00)
     await this.meterCommand(`${COMMAND_SET_BUTTON_FUNCTIONS}${hex2(unitByte)}${hex2(sourceByte)}`, 'setButtonFunctions')
   }
 
@@ -630,7 +680,10 @@ export class WoSensorTHPro extends WoSensorTH {
     if ((result[2] & 0x0F) > 9 || (result[4] & 0x7F) > 99) {
       throw this.operationError(`Invalid weather measurements (result=${result.toString('hex')})`)
     }
-    return [icon, Buffer.from(result.subarray(2, 5))]
+    return [
+      icon,
+      Buffer.from(result.subarray(2, 5)),
+    ]
   }
 
   private async readWeather(): Promise<[MeterProWeatherIcon, Buffer]> {
@@ -643,7 +696,11 @@ export class WoSensorTHPro extends WoSensorTH {
     const magnitude = (network[1] & 0x7F) * 10 + (network[0] & 0x0F)
     return {
       icon,
-      temperatureC: magnitude === 0 ? 0 : ((network[1] & 0x80) ? magnitude : -magnitude) / 10,
+      temperatureC: magnitude === 0
+        ? 0
+        : ((network[1] & 0x80)
+            ? magnitude
+            : -magnitude) / 10,
       humidity: (network[2] & 0x7F) || undefined,
       fahrenheitDisplay: (network[2] & 0x80) !== 0,
     }
@@ -660,9 +717,15 @@ export class WoSensorTHPro extends WoSensorTH {
       throw this.operationError('Supply at least one weather field')
     }
     const [iconValue, temperature, relativeHumidity] = this.checked(() => [
-      icon === undefined ? undefined : coerceEnum(MeterProWeatherIcon, icon, 'Weather icon', 'MeterProWeatherIcon'),
-      temperatureC === undefined ? undefined : encodeMeterProTemperature(temperatureC),
-      humidity === undefined ? undefined : encodeWeatherHumidity(humidity),
+      icon === undefined
+        ? undefined
+        : coerceEnum(MeterProWeatherIcon, icon, 'Weather icon', 'MeterProWeatherIcon'),
+      temperatureC === undefined
+        ? undefined
+        : encodeMeterProTemperature(temperatureC),
+      humidity === undefined
+        ? undefined
+        : encodeWeatherHumidity(humidity),
     ] as const)
 
     const run = this.weatherQueue.then(async () => {

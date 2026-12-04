@@ -33,7 +33,12 @@ function meterPeripheral(tempByte = 0x98) {
     connectable: false,
     connect: vi.fn((cb: (error?: Error) => void) => cb(new Error('Unknown Connection Identifier (0x2)'))),
     advertisement: {
-      serviceData: [{ uuid: 'fd3d', data: Buffer.from('5400e4069835', 'hex') }],
+      serviceData: [
+        {
+          uuid: 'fd3d',
+          data: Buffer.from('5400e4069835', 'hex'),
+        },
+      ],
       manufacturerData: Buffer.from(`6909d7c17d5deb43de0306${tempByte.toString(16)}35`, 'hex'),
     },
   }
@@ -49,7 +54,12 @@ async function discoverMeter() {
     setImmediate(() => noble.emit('discover', peripheral))
   })
   const devices = await switchbot.discover({ timeout: 20 } as any)
-  return { noble, peripheral, switchbot, device: devices[0] as any }
+  return {
+    noble,
+    peripheral,
+    switchbot,
+    device: devices[0] as any,
+  }
 }
 
 describe('passive sensor status', () => {
@@ -57,7 +67,13 @@ describe('passive sensor status', () => {
     const { device, peripheral, switchbot } = await discoverMeter()
     expect(device).toBeDefined()
     const status = await device.getStatus()
-    expect(status).toMatchObject({ connectionType: 'ble', temperature: 24.6, humidity: 53, battery: 100, temperatureScale: 'c' })
+    expect(status).toMatchObject({
+      connectionType: 'ble',
+      temperature: 24.6,
+      humidity: 53,
+      battery: 100,
+      temperatureScale: 'c',
+    })
     expect(peripheral.connect).not.toHaveBeenCalled()
     await switchbot.cleanup()
   })

@@ -6,7 +6,14 @@ describe('openAPIClient.getDevices', () => {
   it('fetches device list from API', async () => {
     const mockDevices = {
       deviceList: [
-        { deviceId: 'abc', deviceName: 'Test Device', deviceType: 'WoHand', enableCloudService: true, hubDeviceId: 'hub1', version: '1.0.0' },
+        {
+          deviceId: 'abc',
+          deviceName: 'Test Device',
+          deviceType: 'WoHand',
+          enableCloudService: true,
+          hubDeviceId: 'hub1',
+          version: '1.0.0',
+        },
       ],
     }
     const client = new OpenAPIClient('token', 'secret')

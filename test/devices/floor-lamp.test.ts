@@ -17,7 +17,12 @@ const baseDevice = {
 
 describe('floor Lamp', () => {
   it('maps Floor Lamp device type to WoFloorLamp', async () => {
-    const switchbot = new SwitchBot({ enableBLE: false, token: '', secret: '', logLevel: 0 })
+    const switchbot = new SwitchBot({
+      enableBLE: false,
+      token: '',
+      secret: '',
+      logLevel: 0,
+    })
 
     await (switchbot as any).handleAPIDiscovery({
       ...baseDevice,
@@ -29,7 +34,12 @@ describe('floor Lamp', () => {
   })
 
   it('maps SwitchBot Floor Lamp device type to WoFloorLamp', async () => {
-    const switchbot = new SwitchBot({ enableBLE: false, token: '', secret: '', logLevel: 0 })
+    const switchbot = new SwitchBot({
+      enableBLE: false,
+      token: '',
+      secret: '',
+      logLevel: 0,
+    })
 
     await (switchbot as any).handleAPIDiscovery({
       ...baseDevice,

@@ -127,7 +127,9 @@ export class RetryExecutor {
           totalTimeMs,
         }
       } catch (error) {
-        lastError = error instanceof Error ? error : new Error(String(error))
+        lastError = error instanceof Error
+          ? error
+          : new Error(String(error))
         const errorMsg = lastError.message || String(lastError)
         const isDBusError = DBUS_ERROR_REGEX.test(errorMsg)
         const isBleakRetry = BLEAK_RETRY_EXCEPTIONS.some(msg => errorMsg.includes(msg))

@@ -12,7 +12,9 @@ import { BLEConnection } from '../../src/ble.js'
 const MAC = 'aa:bb:cc:dd:ee:ff'
 
 function check(bytes: number[]) {
-  const connection = new BLEConnection({ noble: { peripherals: [] } })
+  const connection = new BLEConnection({
+    noble: { peripherals: [] },
+  })
   return () => (connection as any).validateCommandResult(Buffer.from(bytes), MAC)
 }
 
@@ -20,18 +22,39 @@ function check(bytes: number[]) {
 // _check_command_result). The rest is payload, so its bytes must not be read as a status.
 describe('validateCommandResult', () => {
   it.each([
-    [[0x01], 'OK'],
-    [[0x01, 0x07, 0x09], 'OK with payload bytes that look like error codes'],
-    [[0x05, 0x48, 0xC0], 'Bot in add-on mode'],
-    [[0x06], 'low battery'],
+    [
+      [0x01],
+      'OK',
+    ],
+    [
+      [0x01, 0x07, 0x09],
+      'OK with payload bytes that look like error codes',
+    ],
+    [
+      [0x05, 0x48, 0xC0],
+      'Bot in add-on mode',
+    ],
+    [
+      [0x06],
+      'low battery',
+    ],
   ])('accepts %j (%s)', (bytes) => {
     expect(check(bytes)).not.toThrow()
   })
 
   it.each([
-    [[0x02, 0x01], 'error'],
-    [[0x03, 0x01], 'busy'],
-    [[0x0B, 0x05], 'mesh device not found'],
+    [
+      [0x02, 0x01],
+      'error',
+    ],
+    [
+      [0x03, 0x01],
+      'busy',
+    ],
+    [
+      [0x0B, 0x05],
+      'mesh device not found',
+    ],
   ])('rejects %j (%s) even when the payload contains a success byte', (bytes) => {
     expect(check(bytes)).toThrow('Unexpected BLE response')
   })

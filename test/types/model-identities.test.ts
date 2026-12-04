@@ -13,7 +13,9 @@ import { DEVICE_MODEL_MAP, resolveDeviceClassName } from '../../src/settings.js'
 import { SwitchBotBLEModel, SwitchBotBLEModelName } from '../../src/types/ble.js'
 
 function parse(firstByte: number, rest: number[] = [0x00, 0x64, 0x00, 0x00]) {
-  const scanner = new BLEScanner({ noble: new EventEmitter() })
+  const scanner = new BLEScanner({
+    noble: new EventEmitter(),
+  })
   return (scanner as any).parseServiceData(Buffer.from([firstByte, ...rest]))
 }
 

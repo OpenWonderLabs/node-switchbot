@@ -56,7 +56,15 @@ describe('bot Password Support', () => {
       expect(cmd.length).toBe(7)
       expect(cmd[0]).toBe(0x57) // Command prefix
       expect(cmd[1]).toBe(0x11) // Encrypted command indicator
-      expect(cmd).toEqual(Buffer.from([0x57, 0x11, 0xB8, 0x59, 0x37, 0x46, 0x01]))
+      expect(cmd).toEqual(Buffer.from([
+        0x57,
+        0x11,
+        0xB8,
+        0x59,
+        0x37,
+        0x46,
+        0x01,
+      ]))
     })
 
     it('generates different CRC32 for different passwords', () => {
