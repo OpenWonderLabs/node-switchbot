@@ -17,7 +17,12 @@ const baseDevice = {
 
 describe('hub 3', () => {
   it('maps Hub 3 device type to WoHub3', async () => {
-    const switchbot = new SwitchBot({ enableBLE: false, token: '', secret: '', logLevel: 0 })
+    const switchbot = new SwitchBot({
+      enableBLE: false,
+      token: '',
+      secret: '',
+      logLevel: 0,
+    })
 
     await (switchbot as any).handleAPIDiscovery({
       ...baseDevice,
@@ -29,7 +34,12 @@ describe('hub 3', () => {
   })
 
   it('maps SwitchBot Hub 3 device type to WoHub3', async () => {
-    const switchbot = new SwitchBot({ enableBLE: false, token: '', secret: '', logLevel: 0 })
+    const switchbot = new SwitchBot({
+      enableBLE: false,
+      token: '',
+      secret: '',
+      logLevel: 0,
+    })
 
     await (switchbot as any).handleAPIDiscovery({
       ...baseDevice,

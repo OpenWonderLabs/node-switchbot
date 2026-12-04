@@ -69,7 +69,16 @@ describe('roller Shade commands (pySwitchbot SwitchbotRollerShade)', () => {
     const { device, sendCommand, sendBLECommand } = shade()
     await expect(device.setPosition(63)).resolves.toBe(true)
     // 570f470101 00 01 3f, as in pySwitchbot POSITION_KEYS[0]; OpenAPI setPosition takes the bare position
-    expect(sendCommand).toHaveBeenCalledWith([0x57, 0x0F, 0x47, 0x01, 0x01, 0x00, 0x01, 63], 'setPosition', 63)
+    expect(sendCommand).toHaveBeenCalledWith([
+      0x57,
+      0x0F,
+      0x47,
+      0x01,
+      0x01,
+      0x00,
+      0x01,
+      63,
+    ], 'setPosition', 63)
     expect(sendBLECommand).not.toHaveBeenCalled()
   })
 
@@ -77,14 +86,40 @@ describe('roller Shade commands (pySwitchbot SwitchbotRollerShade)', () => {
     const { device, sendCommand } = shade()
     await device.open()
     await device.close()
-    expect(sendCommand).toHaveBeenNthCalledWith(1, [0x57, 0x0F, 0x47, 0x01, 0x01, 0x00, 0x01, 0x00], 'setPosition', 0)
-    expect(sendCommand).toHaveBeenNthCalledWith(2, [0x57, 0x0F, 0x47, 0x01, 0x01, 0x00, 0x01, 0x64], 'setPosition', 100)
+    expect(sendCommand).toHaveBeenNthCalledWith(1, [
+      0x57,
+      0x0F,
+      0x47,
+      0x01,
+      0x01,
+      0x00,
+      0x01,
+      0x00,
+    ], 'setPosition', 0)
+    expect(sendCommand).toHaveBeenNthCalledWith(2, [
+      0x57,
+      0x0F,
+      0x47,
+      0x01,
+      0x01,
+      0x00,
+      0x01,
+      0x64,
+    ], 'setPosition', 100)
   })
 
   it('stops with the Roller Shade stop command', async () => {
     const { device, sendCommand } = shade()
     await device.pause()
-    expect(sendCommand).toHaveBeenCalledWith([0x57, 0x0F, 0x47, 0x01, 0x00, 0x00, 0x01], 'pause')
+    expect(sendCommand).toHaveBeenCalledWith([
+      0x57,
+      0x0F,
+      0x47,
+      0x01,
+      0x00,
+      0x00,
+      0x01,
+    ], 'pause')
   })
 
   it('tries the position-with-mode command over BLE when the plain command fails', async () => {
@@ -93,13 +128,31 @@ describe('roller Shade commands (pySwitchbot SwitchbotRollerShade)', () => {
     vi.spyOn(device, 'hasBLE').mockReturnValue(true)
     await expect(device.setPosition(20, 1)).resolves.toBe(true)
     // 570f470105 00 <mode> <position>, as in pySwitchbot POSITION_KEYS[1]
-    expect(sendBLECommand).toHaveBeenCalledWith([0x57, 0x0F, 0x47, 0x01, 0x05, 0x00, 0x01, 20])
+    expect(sendBLECommand).toHaveBeenCalledWith([
+      0x57,
+      0x0F,
+      0x47,
+      0x01,
+      0x05,
+      0x00,
+      0x01,
+      20,
+    ])
   })
 
   it('clamps the position and rejects an unknown mode', async () => {
     const { device, sendCommand } = shade()
     await device.setPosition(150)
-    expect(sendCommand).toHaveBeenCalledWith([0x57, 0x0F, 0x47, 0x01, 0x01, 0x00, 0x01, 100], 'setPosition', 100)
+    expect(sendCommand).toHaveBeenCalledWith([
+      0x57,
+      0x0F,
+      0x47,
+      0x01,
+      0x01,
+      0x00,
+      0x01,
+      100,
+    ], 'setPosition', 100)
     await expect(device.setPosition(50, 2)).rejects.toThrow(RangeError)
   })
 })

@@ -31,8 +31,12 @@ describe('woBlindTilt Fallback Logic', () => {
       calibrated: true,
       battery: 80,
     }
-    const bleConnection = { read: vi.fn().mockResolvedValue(bleStatus) } as any
-    const apiClient = { getStatus: vi.fn().mockResolvedValue({ ...bleStatus }) } as any
+    const bleConnection = {
+      read: vi.fn().mockResolvedValue(bleStatus),
+    } as any
+    const apiClient = {
+      getStatus: vi.fn().mockResolvedValue({ ...bleStatus }),
+    } as any
     const device = new WoBlindTilt(info, { bleConnection, apiClient })
     device.hasBLE = () => true
     device.hasAPI = () => true
@@ -59,8 +63,12 @@ describe('woBlindTilt Fallback Logic', () => {
       calibrated: true,
       battery: 80,
     }
-    const bleConnection = { read: vi.fn().mockRejectedValue(new Error('BLE error')) } as any
-    const apiClient = { getStatus: vi.fn().mockResolvedValue(apiStatus) } as any
+    const bleConnection = {
+      read: vi.fn().mockRejectedValue(new Error('BLE error')),
+    } as any
+    const apiClient = {
+      getStatus: vi.fn().mockResolvedValue(apiStatus),
+    } as any
     const device = new WoBlindTilt(info, { bleConnection, apiClient })
     device.hasBLE = () => true
     device.hasAPI = () => true
@@ -71,8 +79,12 @@ describe('woBlindTilt Fallback Logic', () => {
   })
 
   it('throws if both BLE and API fail', async () => {
-    const bleConnection = { read: vi.fn().mockRejectedValue(new Error('BLE error')) } as any
-    const apiClient = { getStatus: vi.fn().mockRejectedValue(new Error('API error')) } as any
+    const bleConnection = {
+      read: vi.fn().mockRejectedValue(new Error('BLE error')),
+    } as any
+    const apiClient = {
+      getStatus: vi.fn().mockRejectedValue(new Error('API error')),
+    } as any
     const device = new WoBlindTilt(info, { bleConnection, apiClient })
     await expect(device.getStatus()).rejects.toThrow()
   })

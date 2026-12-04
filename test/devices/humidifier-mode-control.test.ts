@@ -58,7 +58,11 @@ describe('humidifier mode control', () => {
   })
 
   it('woHumi2 inherits setAuto, setManual, getTargetLevel', async () => {
-    const humidifier = new WoHumi2({ ...humidifierInfo(), id: 'humi2-01', deviceType: 'Humidifier 2' })
+    const humidifier = new WoHumi2({
+      ...humidifierInfo(),
+      id: 'humi2-01',
+      deviceType: 'Humidifier 2',
+    })
     const setMode = vi.fn().mockResolvedValue(true)
     ;(humidifier as any).setMode = setMode
     await humidifier.setAuto()

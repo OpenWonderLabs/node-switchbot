@@ -79,7 +79,9 @@ export class WoCurtain extends SwitchBotDevice implements CurtainCommands {
     return this.getStatusWithFallback<CurtainStatus>(
       (bleData) => {
         let direction: 'opening' | 'closing' | undefined
-        const position = typeof bleData.position === 'number' ? bleData.position : 0
+        const position = typeof bleData.position === 'number'
+          ? bleData.position
+          : 0
         if (typeof this._lastPosition === 'number') {
           if (position > this._lastPosition) {
             direction = 'opening'
@@ -100,7 +102,9 @@ export class WoCurtain extends SwitchBotDevice implements CurtainCommands {
       },
       (apiStatus) => {
         let direction: 'opening' | 'closing' | undefined
-        const position = typeof apiStatus.slidePosition === 'number' ? apiStatus.slidePosition : 0
+        const position = typeof apiStatus.slidePosition === 'number'
+          ? apiStatus.slidePosition
+          : 0
         if (typeof this._lastPosition === 'number') {
           if (position > this._lastPosition) {
             direction = 'opening'
@@ -140,7 +144,9 @@ export class WoCurtain extends SwitchBotDevice implements CurtainCommands {
         throw new Error('Failed to get extended info')
       }
 
-      const response = Buffer.isBuffer(result.data) ? result.data : Buffer.from(result.data)
+      const response = Buffer.isBuffer(result.data)
+        ? result.data
+        : Buffer.from(result.data)
       // Parse extended info from response
       // Response format (example): [device_chain_info, group_status_bytes]
       // This is a simplified implementation - actual parsing depends on device response format
@@ -151,9 +157,15 @@ export class WoCurtain extends SwitchBotDevice implements CurtainCommands {
           slaveDevices: [], // Would parse from response bytes
         },
         groupStatus: {
-          position: response.length > 2 ? response[2] : 0,
-          calibrated: response.length > 3 ? (response[3] & 0x40) !== 0 : false,
-          moving: response.length > 3 ? (response[3] & 0x03) !== 0 : false,
+          position: response.length > 2
+            ? response[2]
+            : 0,
+          calibrated: response.length > 3
+            ? (response[3] & 0x40) !== 0
+            : false,
+          moving: response.length > 3
+            ? (response[3] & 0x03) !== 0
+            : false,
         },
       }
     } catch (error) {

@@ -95,7 +95,9 @@ export abstract class SequenceDevice extends SwitchBotDevice {
   private getSequenceNumberFromInfo(info: DeviceInfo): number | undefined {
     const raw = (info.bleServiceData ?? {}) as Record<string, unknown>
     const sequenceNumber = raw.sequenceNumber
-    return typeof sequenceNumber === 'number' ? sequenceNumber : undefined
+    return typeof sequenceNumber === 'number'
+      ? sequenceNumber
+      : undefined
   }
 
   private async triggerSequenceUpdate(): Promise<void> {

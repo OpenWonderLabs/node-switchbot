@@ -28,7 +28,18 @@ export interface SensorAdvertisement {
   tampered?: boolean
 }
 
-const METER_MODELS = new Set(['T', 't', 'i', 'I', '4', '\x14', '5', '\x15', 'w', 'W'])
+const METER_MODELS = new Set([
+  'T',
+  't',
+  'i',
+  'I',
+  '4',
+  '\x14',
+  '5',
+  '\x15',
+  'w',
+  'W',
+])
 const CO2_MODELS = new Set(['5', '\x15'])
 const CONTACT_MODELS = new Set(['d', 'D'])
 const MOTION_MODELS = new Set(['s', 'S'])
@@ -57,7 +68,9 @@ export function switchBotManufacturerPayload(manufacturerData: unknown): Buffer 
 }
 
 function decodeTempHumidity(t: Buffer): Pick<SensorAdvertisement, 'temperature' | 'humidity' | 'fahrenheit'> | undefined {
-  const sign = (t[1] & 0x80) ? 1 : -1
+  const sign = (t[1] & 0x80)
+    ? 1
+    : -1
   const temperature = sign * ((t[1] & 0x7F) + (t[0] & 0x0F) / 10)
   const humidity = t[2] & 0x7F
   if (temperature === 0 && humidity === 0) {
@@ -116,9 +129,13 @@ function parseContact(data: Buffer, mfr?: Buffer): SensorAdvertisement | undefin
   }
   return {
     sensor: true,
-    battery: data.length >= 3 ? data[2] & 0x7F : undefined,
+    battery: data.length >= 3
+      ? data[2] & 0x7F
+      : undefined,
     // A timeout still means the door is open (pySwitchbot)
-    openState: timeout ? 'timeout' : open ? 'open' : 'closed',
+    openState: timeout
+      ? 'timeout'
+      : open ? 'open' : 'closed',
     movement,
     brightness: light ? 'bright' : 'dim',
   }
@@ -140,7 +157,12 @@ function parseMotion(data: Buffer, mfr?: Buffer): SensorAdvertisement | undefine
   if (movement === undefined) {
     return undefined
   }
-  return { sensor: true, battery, movement, brightness: light ? 'bright' : 'dim' }
+  return {
+    sensor: true,
+    battery,
+    movement,
+    brightness: light ? 'bright' : 'dim',
+  }
 }
 
 function parseLeak(mfr?: Buffer): SensorAdvertisement | undefined {

@@ -17,11 +17,21 @@ export function encryptRelayCommandIfNeeded(
   if (key.length !== 16) {
     throw new Error('Relay encryptionKey must be 16 bytes (32 hex chars)')
   }
-  const iv = ivHex ? Buffer.from(ivHex, 'hex') : Buffer.alloc(16, 0)
-  const input = Buffer.isBuffer(cmd) ? cmd : Buffer.from(cmd)
+  const iv = ivHex
+    ? Buffer.from(ivHex, 'hex')
+    : Buffer.alloc(16, 0)
+  const input = Buffer.isBuffer(cmd)
+    ? cmd
+    : Buffer.from(cmd)
   // For now, always use CTR mode (SwitchBot default for relay/lock)
   const cipher = crypto.createCipheriv('aes-128-ctr', key, iv)
-  const encrypted = Buffer.concat([cipher.update(input), cipher.final()])
+  const encrypted = Buffer.concat([
+    cipher.update(input),
+    cipher.final(),
+  ])
   // Prepend 0x11 to indicate encrypted command (SwitchBot convention)
-  return Buffer.concat([Buffer.from([0x11]), encrypted])
+  return Buffer.concat([
+    Buffer.from([0x11]),
+    encrypted,
+  ])
 }

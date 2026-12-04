@@ -46,7 +46,9 @@ export class WoHumi extends SwitchBotDevice implements HumidifierCommands {
     return this.sendCommand(
       hexToBuffer(bleCommand),
       'setMode',
-      mode === 'auto' ? 'auto' : '101',
+      mode === 'auto'
+        ? 'auto'
+        : '101',
     )
   }
 

@@ -163,10 +163,14 @@ export class WoVacuum extends SequenceDevice implements VacuumCommands {
   }
 
   private asNumber(value: unknown): number | undefined {
-    return typeof value === 'number' ? value : undefined
+    return typeof value === 'number'
+      ? value
+      : undefined
   }
 
   private asBoolean(value: unknown): boolean | undefined {
-    return typeof value === 'boolean' ? value : undefined
+    return typeof value === 'boolean'
+      ? value
+      : undefined
   }
 }

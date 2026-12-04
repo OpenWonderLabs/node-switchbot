@@ -8,7 +8,12 @@ import { WoPanTiltCamPlus3K } from '../../src/devices/wo-pan-tilt-cam-plus-3k.js
 function createBLEConnectionMock(overrides: Partial<any> = {}) {
   return {
     noble: undefined,
-    logger: { error: () => {}, warn: () => {}, info: () => {}, debug: () => {} },
+    logger: {
+      error: () => {},
+      warn: () => {},
+      info: () => {},
+      debug: () => {},
+    },
     connections: {},
     characteristics: {},
     read: vi.fn(),
@@ -19,7 +24,12 @@ function createBLEConnectionMock(overrides: Partial<any> = {}) {
 // Minimal type-complete OpenAPIClient mock
 function createAPIClientMock(overrides: Partial<any> = {}) {
   return {
-    logger: { error: () => {}, warn: () => {}, info: () => {}, debug: () => {} },
+    logger: {
+      error: () => {},
+      warn: () => {},
+      info: () => {},
+      debug: () => {},
+    },
     token: '',
     secret: '',
     baseURL: '',
@@ -39,8 +49,12 @@ describe('woPanTiltCamPlus3K Fallback Logic', () => {
   }
 
   it('prefers BLE for status if available', async () => {
-    const bleConnection = createBLEConnectionMock({ read: vi.fn().mockResolvedValue({ status: 'ok' }) }) as unknown as import('../../src/ble.js').BLEConnection
-    const apiClient = createAPIClientMock({ getStatus: vi.fn().mockResolvedValue({ status: 'ok' }) }) as unknown as import('../../src/api.js').OpenAPIClient
+    const bleConnection = createBLEConnectionMock({
+      read: vi.fn().mockResolvedValue({ status: 'ok' }),
+    }) as unknown as import('../../src/ble.js').BLEConnection
+    const apiClient = createAPIClientMock({
+      getStatus: vi.fn().mockResolvedValue({ status: 'ok' }),
+    }) as unknown as import('../../src/api.js').OpenAPIClient
     const device = new WoPanTiltCamPlus3K(info, { bleConnection, apiClient })
     const status = await device.getStatus()
     expect(bleConnection.read).toHaveBeenCalled()
@@ -49,8 +63,12 @@ describe('woPanTiltCamPlus3K Fallback Logic', () => {
   })
 
   it('falls back to API if BLE fails', async () => {
-    const bleConnection = createBLEConnectionMock({ read: vi.fn().mockRejectedValue(new Error('BLE error')) }) as unknown as import('../../src/ble.js').BLEConnection
-    const apiClient = createAPIClientMock({ getStatus: vi.fn().mockResolvedValue({ status: 'ok' }) }) as unknown as import('../../src/api.js').OpenAPIClient
+    const bleConnection = createBLEConnectionMock({
+      read: vi.fn().mockRejectedValue(new Error('BLE error')),
+    }) as unknown as import('../../src/ble.js').BLEConnection
+    const apiClient = createAPIClientMock({
+      getStatus: vi.fn().mockResolvedValue({ status: 'ok' }),
+    }) as unknown as import('../../src/api.js').OpenAPIClient
     const device = new WoPanTiltCamPlus3K(info, { bleConnection, apiClient })
     const status = await device.getStatus()
     expect(bleConnection.read).toHaveBeenCalled()
@@ -59,8 +77,12 @@ describe('woPanTiltCamPlus3K Fallback Logic', () => {
   })
 
   it('falls back to API if BLE fails (alt path)', async () => {
-    const bleConnection = createBLEConnectionMock({ read: vi.fn().mockRejectedValue(new Error('BLE error')) }) as unknown as import('../../src/ble.js').BLEConnection
-    const apiClient = createAPIClientMock({ getStatus: vi.fn().mockResolvedValue({ status: 'ok' }) }) as unknown as import('../../src/api.js').OpenAPIClient
+    const bleConnection = createBLEConnectionMock({
+      read: vi.fn().mockRejectedValue(new Error('BLE error')),
+    }) as unknown as import('../../src/ble.js').BLEConnection
+    const apiClient = createAPIClientMock({
+      getStatus: vi.fn().mockResolvedValue({ status: 'ok' }),
+    }) as unknown as import('../../src/api.js').OpenAPIClient
     const device = new WoPanTiltCamPlus3K(info, { bleConnection, apiClient })
     const status = await device.getStatus()
     expect(bleConnection.read).toHaveBeenCalled()
@@ -69,8 +91,12 @@ describe('woPanTiltCamPlus3K Fallback Logic', () => {
   })
 
   it('throws if both BLE and API fail', async () => {
-    const bleConnection = createBLEConnectionMock({ read: vi.fn().mockRejectedValue(new Error('BLE error')) }) as unknown as import('../../src/ble.js').BLEConnection
-    const apiClient = createAPIClientMock({ getStatus: vi.fn().mockRejectedValue(new Error('API error')) }) as unknown as import('../../src/api.js').OpenAPIClient
+    const bleConnection = createBLEConnectionMock({
+      read: vi.fn().mockRejectedValue(new Error('BLE error')),
+    }) as unknown as import('../../src/ble.js').BLEConnection
+    const apiClient = createAPIClientMock({
+      getStatus: vi.fn().mockRejectedValue(new Error('API error')),
+    }) as unknown as import('../../src/api.js').OpenAPIClient
     const device = new WoPanTiltCamPlus3K(info, { bleConnection, apiClient })
     await expect(device.getStatus()).rejects.toThrow()
   })

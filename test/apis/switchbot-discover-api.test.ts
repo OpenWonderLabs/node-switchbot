@@ -6,7 +6,14 @@ describe('switchBot.discover (API only)', () => {
   it('discovers devices from cloud API', async () => {
     const mockDevices = {
       deviceList: [
-        { deviceId: 'abc', deviceName: 'Test Device', deviceType: 'Bot', enableCloudService: true, hubDeviceId: 'hub1', version: '1.0.0' },
+        {
+          deviceId: 'abc',
+          deviceName: 'Test Device',
+          deviceType: 'Bot',
+          enableCloudService: true,
+          hubDeviceId: 'hub1',
+          version: '1.0.0',
+        },
       ],
     }
     const bot = new SwitchBot({ token: 'token', secret: 'secret', logLevel: 4 }) // DEBUG

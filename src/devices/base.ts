@@ -114,7 +114,13 @@ export abstract class SwitchBotDevice extends EventEmitter {
   private lastPolledAt?: number
 
   private defineCompatibilityProperties(): void {
-    const properties: Array<'id' | 'name' | 'deviceType' | 'mac' | 'activeConnection'> = ['id', 'name', 'deviceType', 'mac', 'activeConnection']
+    const properties: Array<'id' | 'name' | 'deviceType' | 'mac' | 'activeConnection'> = [
+      'id',
+      'name',
+      'deviceType',
+      'mac',
+      'activeConnection',
+    ]
 
     for (const property of properties) {
       Object.defineProperty(this, property, {
@@ -264,7 +270,9 @@ export abstract class SwitchBotDevice extends EventEmitter {
    * Get device ID (property accessor for convenience)
    */
   get id(): string | undefined {
-    return this.info.id.length > 0 ? this.info.id : undefined
+    return this.info.id.length > 0
+      ? this.info.id
+      : undefined
   }
 
   /**
@@ -299,14 +307,18 @@ export abstract class SwitchBotDevice extends EventEmitter {
    * Get MAC address (if available)
    */
   getMAC(): string | undefined {
-    return this.info.mac && this.info.mac.length > 0 ? this.info.mac : undefined
+    return this.info.mac && this.info.mac.length > 0
+      ? this.info.mac
+      : undefined
   }
 
   /**
    * Get MAC address (property accessor for convenience)
    */
   get mac(): string | undefined {
-    return this.info.mac && this.info.mac.length > 0 ? this.info.mac : undefined
+    return this.info.mac && this.info.mac.length > 0
+      ? this.info.mac
+      : undefined
   }
 
   /**
@@ -435,7 +447,9 @@ export abstract class SwitchBotDevice extends EventEmitter {
 
     const executeCommand = async () => {
       this.logger.debug('Sending BLE command', command)
-      const buffer = Buffer.isBuffer(command) ? command : Buffer.from(command)
+      const buffer = Buffer.isBuffer(command)
+        ? command
+        : Buffer.from(command)
 
       const startTime = Date.now()
       const mac = this.bleAddress()
@@ -614,7 +628,9 @@ export abstract class SwitchBotDevice extends EventEmitter {
       return best
     }
 
-    return availableTypes.length > 0 ? availableTypes[0] : this.preferredConnection
+    return availableTypes.length > 0
+      ? availableTypes[0]
+      : this.preferredConnection
   }
 
   /**
@@ -720,19 +736,27 @@ export abstract class SwitchBotDevice extends EventEmitter {
   /** Read status from the latest advertisement, listening for a new one when it is stale */
   private async getAdvertisedStatus(): Promise<Record<string, unknown>> {
     const startTime = Date.now()
-    const age = this.info.bleServiceDataAt ? startTime - this.info.bleServiceDataAt : Number.POSITIVE_INFINITY
+    const age = this.info.bleServiceDataAt
+      ? startTime - this.info.bleServiceDataAt
+      : Number.POSITIVE_INFINITY
     if (this.info.bleServiceData && age <= ADVERTISEMENT_MAX_AGE_MS) {
       return this.info.bleServiceData
     }
 
-    const address = this.info.mac ?? (this.info.bleId ? `id:${this.info.bleId}` : undefined)
+    const address = this.info.mac ?? (this.info.bleId
+      ? `id:${this.info.bleId}`
+      : undefined)
     if (address && this.advertisementSource) {
       const serviceData = await this.advertisementSource(address, this.info.bleId, ADVERTISEMENT_WAIT_MS).catch((error) => {
         this.logger.debug('Listening for advertisement failed', error)
         return undefined
       })
       if (serviceData) {
-        this.updateInfo({ bleServiceData: serviceData, bleServiceDataAt: Date.now(), battery: (serviceData.battery as number | undefined) ?? this.info.battery })
+        this.updateInfo({
+          bleServiceData: serviceData,
+          bleServiceDataAt: Date.now(),
+          battery: (serviceData.battery as number | undefined) ?? this.info.battery,
+        })
         this.recordBLESuccess(startTime, undefined)
         return serviceData
       }
@@ -819,7 +843,9 @@ export abstract class SwitchBotDevice extends EventEmitter {
    * MAC (macOS reports a peripheral id instead).
    */
   protected bleAddress(): string {
-    return this.info.mac && this.info.mac.length > 0 ? this.info.mac : `id:${this.info.bleId}`
+    return this.info.mac && this.info.mac.length > 0
+      ? this.info.mac
+      : `id:${this.info.bleId}`
   }
 
   protected normalizeBLEStatusData(data: any): Record<string, unknown> {
@@ -922,7 +948,9 @@ export abstract class SwitchBotDevice extends EventEmitter {
     // TODO: Extend with per-device mode enums/types as needed
     if (this.hasBLE()) {
       // BLE expects [0x57, 0x03, modeByte]
-      const modeByte = typeof mode === 'number' ? mode : Number.parseInt(mode as string, 10)
+      const modeByte = typeof mode === 'number'
+        ? mode
+        : Number.parseInt(mode as string, 10)
       return this.sendBLECommand([0x57, 0x03, modeByte])
     }
     if (this.hasAPI()) {
@@ -936,7 +964,10 @@ export abstract class SwitchBotDevice extends EventEmitter {
    * Update device information
    */
   updateInfo(newInfo: Partial<DeviceInfo>): void {
-    this.info = { ...this.info, ...newInfo }
+    this.info = {
+      ...this.info,
+      ...newInfo,
+    }
     this.emit('info-updated', this.info)
   }
 
@@ -1080,7 +1111,9 @@ export class DeviceManager extends EventEmitter {
    * Get all devices
    */
   list(): SwitchBotDevice[] {
-    return [...this.devices.values()]
+    return [
+      ...this.devices.values(),
+    ]
   }
 
   /**
@@ -1124,7 +1157,9 @@ export class DeviceManager extends EventEmitter {
    * Get all device IDs
    */
   getIds(): string[] {
-    return [...this.devices.keys()]
+    return [
+      ...this.devices.keys(),
+    ]
   }
 
   /**

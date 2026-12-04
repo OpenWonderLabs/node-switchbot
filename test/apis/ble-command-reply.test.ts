@@ -13,7 +13,9 @@ import { BLEConnection } from '../../src/ble.js'
 const MAC = 'aa:bb:cc:dd:ee:ff'
 
 function setup(options: { notifyEvents?: boolean, replyOnWrite?: number[] } = {}) {
-  const notifyChar: any = options.notifyEvents === false ? {} : new EventEmitter()
+  const notifyChar: any = options.notifyEvents === false
+    ? {}
+    : new EventEmitter()
   notifyChar.uuid = 'cba20003224d11e69fb80002a5d5c51b'
   notifyChar.subscribe = (cb: (e?: Error) => void) => cb()
   notifyChar.read = vi.fn((cb: (e: Error | null, d: Buffer) => void) => cb(null, Buffer.from([0x01, 0x42])))
@@ -34,7 +36,11 @@ function setup(options: { notifyEvents?: boolean, replyOnWrite?: number[] } = {}
     disconnect: (cb: () => void) => cb(),
     discoverSomeServicesAndCharacteristics: (_s: string[], _c: string[], cb: (e: null, s: any[], c: any[]) => void) => cb(null, [], [writeChar, notifyChar]),
   }
-  const connection = new BLEConnection({ noble: { peripherals: [peripheral] } })
+  const connection = new BLEConnection({
+    noble: {
+      peripherals: [peripheral],
+    },
+  })
   return { connection, notifyChar, writeChar }
 }
 
@@ -52,12 +58,16 @@ describe('bLE command replies', () => {
   })
 
   it('does not miss a reply that arrives during the write', async () => {
-    const { connection } = setup({ replyOnWrite: [0x01] })
+    const { connection } = setup({
+      replyOnWrite: [0x01],
+    })
     await expect(connection.sendCommand(MAC, Buffer.from([0x57, 0x01]))).resolves.toEqual(Buffer.from([0x01]))
   })
 
   it('validates the reply status', async () => {
-    const { connection } = setup({ replyOnWrite: [0x09] })
+    const { connection } = setup({
+      replyOnWrite: [0x09],
+    })
     await expect(connection.sendCommand(MAC, Buffer.from([0x57, 0x01]))).rejects.toThrow('password incorrect')
   })
 

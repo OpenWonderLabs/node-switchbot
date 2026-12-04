@@ -71,7 +71,9 @@ export class ConnectionTracker {
     stat.averageLatencyMs = stat.averageLatencyMs * (1 - alpha) + latencyMs * alpha
 
     // Update success rate
-    stat.successRate = stat.totalAttempts === 0 ? 1 : stat.successCount / stat.totalAttempts
+    stat.successRate = stat.totalAttempts === 0
+      ? 1
+      : stat.successCount / stat.totalAttempts
 
     this.logger.debug(`${connectionType}: success recorded`, {
       successRate: stat.successRate.toFixed(2),
@@ -94,7 +96,9 @@ export class ConnectionTracker {
     stat.lastFailureTime = new Date()
 
     // Update success rate
-    stat.successRate = stat.totalAttempts === 0 ? 1 : stat.successCount / stat.totalAttempts
+    stat.successRate = stat.totalAttempts === 0
+      ? 1
+      : stat.successCount / stat.totalAttempts
 
     this.logger.debug(`${connectionType}: failure recorded`, {
       successRate: stat.successRate.toFixed(2),
@@ -112,7 +116,9 @@ export class ConnectionTracker {
    * Get all statistics
    */
   getAllStats(): ConnectionStats[] {
-    return [...this.stats.values()]
+    return [
+      ...this.stats.values(),
+    ]
   }
 
   /**

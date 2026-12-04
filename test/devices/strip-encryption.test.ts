@@ -26,7 +26,10 @@ describe('strip Light BLE encryption', () => {
     await strip.turnOn()
     expect(sent.length).toBe(1)
     expect(sent[0][0]).toBe(0x11)
-    expect(sent[0].equals(Buffer.from([...DEVICE_COMMANDS.BULB.BASE, ...DEVICE_COMMANDS.BULB.TURN_ON]))).toBe(false)
+    expect(sent[0].equals(Buffer.from([
+      ...DEVICE_COMMANDS.BULB.BASE,
+      ...DEVICE_COMMANDS.BULB.TURN_ON,
+    ]))).toBe(false)
   })
 
   it('sends plain command when encryptionKey is absent', async () => {
@@ -44,6 +47,9 @@ describe('strip Light BLE encryption', () => {
     await strip.turnOn()
     expect(sent.length).toBe(1)
     expect(sent[0][0]).not.toBe(0x11)
-    expect(sent[0].equals(Buffer.from([...DEVICE_COMMANDS.BULB.BASE, ...DEVICE_COMMANDS.BULB.TURN_ON]))).toBe(true)
+    expect(sent[0].equals(Buffer.from([
+      ...DEVICE_COMMANDS.BULB.BASE,
+      ...DEVICE_COMMANDS.BULB.TURN_ON,
+    ]))).toBe(true)
   })
 })

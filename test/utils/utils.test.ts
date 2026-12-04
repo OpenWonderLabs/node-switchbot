@@ -99,7 +99,11 @@ describe('utility Functions', () => {
     })
 
     it('should handle arrays', () => {
-      const original = [1, 2, { value: 3 }]
+      const original = [
+        1,
+        2,
+        { value: 3 },
+      ]
       const cloned = deepClone(original)
 
       expect(cloned).toEqual(original)

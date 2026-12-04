@@ -30,7 +30,13 @@ import { SwitchbotOperationError } from '../../src/errors.js'
 const hex = (value: string) => Buffer.from(value, 'hex')
 
 function info(deviceType: string): DeviceInfo {
-  return { id: 'meter-1', name: 'Meter', deviceType, connectionTypes: ['ble'], mac: 'AA:BB:CC:DD:EE:FF' }
+  return {
+    id: 'meter-1',
+    name: 'Meter',
+    deviceType,
+    connectionTypes: ['ble'],
+    mac: 'AA:BB:CC:DD:EE:FF',
+  }
 }
 
 type Meter = WoSensorTHPro | WoSensorTHProCO2
@@ -38,16 +44,30 @@ type MeterClass = typeof WoSensorTHPro | typeof WoSensorTHProCO2
 
 /** A meter whose BLE commands answer with the given replies in order, then with `fallback` */
 function meter<T extends Meter = WoSensorTHPro>(MeterType: MeterClass = WoSensorTHPro, replies: Array<string | undefined> = [], fallback = '01') {
-  const device = new MeterType(info(MeterType === WoSensorTHProCO2 ? 'Meter Pro (CO2)' : 'Meter Pro')) as T
+  const device = new MeterType(info(MeterType === WoSensorTHProCO2
+    ? 'Meter Pro (CO2)'
+    : 'Meter Pro')) as T
   const queue = [...replies]
   const sendBLECommand = vi.fn(async () => {
-    const reply = queue.length > 0 ? queue.shift() : fallback
-    return { success: true, data: reply === undefined ? undefined : hex(reply) }
+    const reply = queue.length > 0
+      ? queue.shift()
+      : fallback
+    return {
+      success: true,
+      data: reply === undefined
+        ? undefined
+        : hex(reply),
+    }
   })
   ;(device as any).sendBLECommand = sendBLECommand
   const sent = () => sendBLECommand.mock.calls.map((call: any[]) => Buffer.from(call[0]).toString('hex'))
   const retries = () => sendBLECommand.mock.calls.map((call: any[]) => call[2]?.retry)
-  return { device, sendBLECommand, sent, retries }
+  return {
+    device,
+    sendBLECommand,
+    sent,
+    retries,
+  }
 }
 
 describe('meter Pro class hierarchy', () => {
@@ -83,11 +103,21 @@ describe('meter Pro weather (pySwitchbot 3.12.0, test_meter_pro_weather.py)', ()
     }
   })
 
-  for (const response of [BASELINE, BASELINE.slice(0, 10), `${BASELINE.slice(0, 10)}ff`, `${BASELINE}ff`]) {
+  for (const response of [
+    BASELINE,
+    BASELINE.slice(0, 10),
+    `${BASELINE.slice(0, 10)}ff`,
+    `${BASELINE}ff`,
+  ]) {
     for (const MeterType of [WoSensorTHPro, WoSensorTHProCO2]) {
       it(`${MeterType.name}: reads the weather from ${response}`, async () => {
         const { device, sent } = meter(MeterType, [response])
-        await expect(device.getWeather()).resolves.toEqual({ icon: MeterProWeatherIcon.None, temperatureC: 18.2, humidity: 53, fahrenheitDisplay: true })
+        await expect(device.getWeather()).resolves.toEqual({
+          icon: MeterProWeatherIcon.None,
+          temperatureC: 18.2,
+          humidity: 53,
+          fahrenheitDisplay: true,
+        })
         expect(sent()).toEqual([READ])
       })
     }
@@ -159,13 +189,41 @@ describe('meter Pro weather (pySwitchbot 3.12.0, test_meter_pro_weather.py)', ()
 
   it('updates only the given fields', async () => {
     const cases: Array<[Parameters<WoSensorTHPro['setWeather']>[0], number, string]> = [
-      [{ temperatureC: -11.7 }, 0, '370bb5'],
-      [{ humidity: 57 }, 0, '3292b9'],
-      [{ temperatureC: -11.7, humidity: 57 }, 0, '370bb9'],
-      [{ icon: MeterProWeatherIcon.Sunny, temperatureC: -11.7 }, 1, '370bb5'],
-      [{ icon: MeterProWeatherIcon.Sunny, humidity: 57 }, 1, '3292b9'],
-      [{ temperatureC: 0 }, 0, '3080b5'],
-      [{ icon: MeterProWeatherIcon.None, humidity: 57 }, 0, '3292b9'],
+      [
+        { temperatureC: -11.7 },
+        0,
+        '370bb5',
+      ],
+      [
+        { humidity: 57 },
+        0,
+        '3292b9',
+      ],
+      [
+        { temperatureC: -11.7, humidity: 57 },
+        0,
+        '370bb9',
+      ],
+      [
+        { icon: MeterProWeatherIcon.Sunny, temperatureC: -11.7 },
+        1,
+        '370bb5',
+      ],
+      [
+        { icon: MeterProWeatherIcon.Sunny, humidity: 57 },
+        1,
+        '3292b9',
+      ],
+      [
+        { temperatureC: 0 },
+        0,
+        '3080b5',
+      ],
+      [
+        { icon: MeterProWeatherIcon.None, humidity: 57 },
+        0,
+        '3292b9',
+      ],
     ]
     for (const [update, icon, network] of cases) {
       const { device, sent } = meter(WoSensorTHPro, [BASELINE, '01', `010${icon}${network}`])
@@ -175,7 +233,16 @@ describe('meter Pro weather (pySwitchbot 3.12.0, test_meter_pro_weather.py)', ()
   })
 
   it('keeps unavailable fields and ignores extra reply bytes', async () => {
-    for (const [update, network] of [[{ temperatureC: -0.5 }, '050000'], [{ humidity: 57 }, '008039']] as const) {
+    for (const [update, network] of [
+      [
+        { temperatureC: -0.5 },
+        '050000',
+      ],
+      [
+        { humidity: 57 },
+        '008039',
+      ],
+    ] as const) {
       const { device, sent } = meter(WoSensorTHPro, ['0106008000', '01', `0106${network}`])
       await device.setWeather(update)
       expect(sent()).toEqual([READ, `570f68060106${network}`, READ])
@@ -188,21 +255,66 @@ describe('meter Pro weather (pySwitchbot 3.12.0, test_meter_pro_weather.py)', ()
   it('checks the input before sending anything', async () => {
     const bad: Array<[Record<string, unknown>, RegExp]> = [
       [{}, /Supply at least one weather field/],
-      [{ icon: -1 }, /MeterProWeatherIcon/],
-      [{ icon: 8 }, /MeterProWeatherIcon/],
-      [{ icon: true }, /Weather icon/],
-      [{ icon: 'sunny' }, /Weather icon/],
-      [{ icon: 1.5 }, /Weather icon/],
-      [{ temperatureC: 128, humidity: 53 }, /Temperature/],
-      [{ temperatureC: -128, humidity: 53 }, /Temperature/],
-      [{ temperatureC: 0, humidity: 0 }, /humidity/],
-      [{ temperatureC: 0, humidity: 100 }, /humidity/],
-      [{ temperatureC: Number.NaN }, /Temperature/],
-      [{ temperatureC: Number.POSITIVE_INFINITY }, /Temperature/],
-      [{ temperatureC: 0, humidity: Number.NaN }, /humidity/],
-      [{ temperatureC: true }, /Temperature/],
-      [{ temperatureC: '18.2' }, /Temperature/],
-      [{ temperatureC: 18.2, humidity: '53' }, /humidity/],
+      [
+        { icon: -1 },
+        /MeterProWeatherIcon/,
+      ],
+      [
+        { icon: 8 },
+        /MeterProWeatherIcon/,
+      ],
+      [
+        { icon: true },
+        /Weather icon/,
+      ],
+      [
+        { icon: 'sunny' },
+        /Weather icon/,
+      ],
+      [
+        { icon: 1.5 },
+        /Weather icon/,
+      ],
+      [
+        { temperatureC: 128, humidity: 53 },
+        /Temperature/,
+      ],
+      [
+        { temperatureC: -128, humidity: 53 },
+        /Temperature/,
+      ],
+      [
+        { temperatureC: 0, humidity: 0 },
+        /humidity/,
+      ],
+      [
+        { temperatureC: 0, humidity: 100 },
+        /humidity/,
+      ],
+      [
+        { temperatureC: Number.NaN },
+        /Temperature/,
+      ],
+      [
+        { temperatureC: Number.POSITIVE_INFINITY },
+        /Temperature/,
+      ],
+      [
+        { temperatureC: 0, humidity: Number.NaN },
+        /humidity/,
+      ],
+      [
+        { temperatureC: true },
+        /Temperature/,
+      ],
+      [
+        { temperatureC: '18.2' },
+        /Temperature/,
+      ],
+      [
+        { temperatureC: 18.2, humidity: '53' },
+        /humidity/,
+      ],
     ]
     for (const [update, message] of bad) {
       const { device, sendBLECommand } = meter(WoSensorTHPro)
@@ -212,7 +324,16 @@ describe('meter Pro weather (pySwitchbot 3.12.0, test_meter_pro_weather.py)', ()
   })
 
   it('does not roll back a failed write', async () => {
-    for (const [replies, count] of [[['00'], 1], [[BASELINE, '00'], 2]] as const) {
+    for (const [replies, count] of [
+      [
+        ['00'],
+        1,
+      ],
+      [
+        [BASELINE, '00'],
+        2,
+      ],
+    ] as const) {
       const { device, sendBLECommand } = meter(WoSensorTHPro, [...replies])
       await expect(device.setWeather({ icon: MeterProWeatherIcon.Sunny })).rejects.toThrow(SwitchbotOperationError)
       expect(sendBLECommand).toHaveBeenCalledTimes(count)
@@ -220,7 +341,10 @@ describe('meter Pro weather (pySwitchbot 3.12.0, test_meter_pro_weather.py)', ()
   })
 
   it('reports a read-back mismatch with the expected and actual values', async () => {
-    for (const [after, actual] of [[BASELINE, 'actual_icon=0 actual_network=3292b5'], ['01013293b5', 'actual_icon=1 actual_network=3293b5']]) {
+    for (const [after, actual] of [
+      [BASELINE, 'actual_icon=0 actual_network=3292b5'],
+      ['01013293b5', 'actual_icon=1 actual_network=3293b5'],
+    ]) {
       const { device, sendBLECommand } = meter(WoSensorTHPro, [BASELINE, '01', after])
       const error = await device.setWeather({ icon: MeterProWeatherIcon.Sunny }).then(() => new Error('resolved'), (error_: Error) => error_)
       expect(error.message).toContain('Weather readback mismatch; no rollback attempted')
@@ -231,9 +355,26 @@ describe('meter Pro weather (pySwitchbot 3.12.0, test_meter_pro_weather.py)', ()
   })
 
   it('does not interleave concurrent updates, and keeps working after a failure', async () => {
-    const { device, sent } = meter(WoSensorTHPro, [BASELINE, '01', '01013292b5', '01013292b5', '01', '01023292b5'])
-    await Promise.all([device.setWeather({ icon: MeterProWeatherIcon.Sunny }), device.setWeather({ icon: MeterProWeatherIcon.Cloudy })])
-    expect(sent()).toEqual([READ, '570f680601013292b5', READ, READ, '570f680601023292b5', READ])
+    const { device, sent } = meter(WoSensorTHPro, [
+      BASELINE,
+      '01',
+      '01013292b5',
+      '01013292b5',
+      '01',
+      '01023292b5',
+    ])
+    await Promise.all([
+      device.setWeather({ icon: MeterProWeatherIcon.Sunny }),
+      device.setWeather({ icon: MeterProWeatherIcon.Cloudy }),
+    ])
+    expect(sent()).toEqual([
+      READ,
+      '570f680601013292b5',
+      READ,
+      READ,
+      '570f680601023292b5',
+      READ,
+    ])
 
     const failing = meter(WoSensorTHPro, ['00', BASELINE, '01', '01013292b5'])
     await expect(failing.device.setWeather({ icon: 1 })).rejects.toThrow()
@@ -245,7 +386,10 @@ describe('meter Pro CO2 controls (pySwitchbot 3.13.0, test_meter_pro.py)', () =>
   const co2 = (replies: Array<string | undefined> = [], fallback = '01') => meter<WoSensorTHProCO2>(WoSensorTHProCO2, replies, fallback)
 
   it('triggers sampling and calibration once', async () => {
-    for (const [method, command] of [['triggerCo2Sampling', '570f680b04'], ['startCo2Calibration', '570f680b02']] as const) {
+    for (const [method, command] of [
+      ['triggerCo2Sampling', '570f680b04'],
+      ['startCo2Calibration', '570f680b02'],
+    ] as const) {
       const { device, sent, retries } = co2()
       await expect(device[method]()).resolves.toBeUndefined()
       expect(sent()).toEqual([command])
@@ -254,7 +398,10 @@ describe('meter Pro CO2 controls (pySwitchbot 3.13.0, test_meter_pro.py)', () =>
   })
 
   it('reads the USB power state', async () => {
-    for (const [response, powered] of [['0100', false], ['0101', true]] as const) {
+    for (const [response, powered] of [
+      ['0100', false],
+      ['0101', true],
+    ] as const) {
       const { device, sent } = co2([response])
       await expect(device.isUsbPowered()).resolves.toBe(powered)
       expect(sent()).toEqual(['570f690b02'])
@@ -264,10 +411,30 @@ describe('meter Pro CO2 controls (pySwitchbot 3.13.0, test_meter_pro.py)', () =>
 
   it('reads the update intervals', async () => {
     for (const [method, command, response, seconds] of [
-      ['getCo2BatteryUpdateInterval', '570f690b04', '010258', 600],
-      ['getCo2BatteryUpdateInterval', '570f690b04', '010708', 1800],
-      ['getCo2UsbUpdateInterval', '570f690b03', '01003c', 60],
-      ['getCo2UsbUpdateInterval', '570f690b03', '010078', 120],
+      [
+        'getCo2BatteryUpdateInterval',
+        '570f690b04',
+        '010258',
+        600,
+      ],
+      [
+        'getCo2BatteryUpdateInterval',
+        '570f690b04',
+        '010708',
+        1800,
+      ],
+      [
+        'getCo2UsbUpdateInterval',
+        '570f690b03',
+        '01003c',
+        60,
+      ],
+      [
+        'getCo2UsbUpdateInterval',
+        '570f690b03',
+        '010078',
+        120,
+      ],
     ] as const) {
       const { device, sent } = co2([response])
       await expect(device[method]()).resolves.toBe(seconds)
@@ -276,13 +443,31 @@ describe('meter Pro CO2 controls (pySwitchbot 3.13.0, test_meter_pro.py)', () =>
   })
 
   it('sets the update intervals', async () => {
-    for (const [method, command] of [['setCo2BatteryUpdateInterval', '570f680b06'], ['setCo2UsbUpdateInterval', '570f680b01']] as const) {
-      for (const [seconds, payload] of [[1, '0001'], [60, '003c'], [120, '0078'], [600, '0258'], [1800, '0708'], [65535, 'ffff']] as const) {
+    for (const [method, command] of [
+      ['setCo2BatteryUpdateInterval', '570f680b06'],
+      ['setCo2UsbUpdateInterval', '570f680b01'],
+    ] as const) {
+      for (const [seconds, payload] of [
+        [1, '0001'],
+        [60, '003c'],
+        [120, '0078'],
+        [600, '0258'],
+        [1800, '0708'],
+        [65535, 'ffff'],
+      ] as const) {
         const { device, sent } = co2()
         await device[method](seconds)
         expect(sent()).toEqual([command + payload])
       }
-      for (const seconds of [true, '600', 600.5, -1, 0, 65536, 0x100000]) {
+      for (const seconds of [
+        true,
+        '600',
+        600.5,
+        -1,
+        0,
+        65536,
+        0x100000,
+      ]) {
         const { device, sendBLECommand } = co2()
         await expect(device[method](seconds as any)).rejects.toThrow('1 to 65535 seconds')
         expect(sendBLECommand).not.toHaveBeenCalled()
@@ -291,12 +476,19 @@ describe('meter Pro CO2 controls (pySwitchbot 3.13.0, test_meter_pro.py)', () =>
   })
 
   it('reads and sets the level thresholds', async () => {
-    for (const [response, greenToYellowPpm, yellowToRedPpm] of [['0103e80578', 1000, 1400], ['01044c0578', 1100, 1400]] as const) {
+    for (const [response, greenToYellowPpm, yellowToRedPpm] of [
+      ['0103e80578', 1000, 1400],
+      ['01044c0578', 1100, 1400],
+    ] as const) {
       const { device, sent } = co2([response])
       await expect(device.getCo2LevelThresholds()).resolves.toEqual({ greenToYellowPpm, yellowToRedPpm })
       expect(sent()).toEqual(['570f69020302'])
     }
-    for (const [green, red, payload] of [[500, 1000, '01f403e8'], [1100, 1400, '044c0578'], [1900, 2000, '076c07d0']] as const) {
+    for (const [green, red, payload] of [
+      [500, 1000, '01f403e8'],
+      [1100, 1400, '044c0578'],
+      [1900, 2000, '076c07d0'],
+    ] as const) {
       const { device, sent } = co2()
       await device.setCo2LevelThresholds(green, red)
       expect(sent()).toEqual([`570f68020302${payload}`])
@@ -324,13 +516,27 @@ describe('meter Pro CO2 controls (pySwitchbot 3.13.0, test_meter_pro.py)', () =>
       ['isUsbPowered', []],
       ['getCo2BatteryUpdateInterval', []],
       ['getCo2UsbUpdateInterval', []],
-      ['setCo2UsbUpdateInterval', [120]],
-      ['setCo2BatteryUpdateInterval', [600]],
+      [
+        'setCo2UsbUpdateInterval',
+        [120],
+      ],
+      [
+        'setCo2BatteryUpdateInterval',
+        [600],
+      ],
       ['getCo2LevelThresholds', []],
-      ['setCo2LevelThresholds', [1000, 1400]],
+      [
+        'setCo2LevelThresholds',
+        [1000, 1400],
+      ],
     ]
     for (const [method, args] of calls) {
-      for (const [response, shown] of [[undefined, 'None'], ['02', '02'], ['03', '03'], ['05', '05']] as const) {
+      for (const [response, shown] of [
+        [undefined, 'None'],
+        ['02', '02'],
+        ['03', '03'],
+        ['05', '05'],
+      ] as const) {
         const { device } = co2([response])
         await expect((device[method] as any)(...args)).rejects.toThrow(`result=${shown}`)
       }
@@ -370,17 +576,30 @@ describe('meter Pro display and calibration settings (pySwitchbot 3.14.0, test_m
     expect(factory.dateFormat).toBe(MeterProDateFormat.MonthDay)
     expect(factory.batteryIconAlways).toBe(false)
 
-    for (const [date, battery, dateFormat, batteryIconAlways] of [[0x02, 0x00, undefined, false], [0x00, 0xFE, MeterProDateFormat.MonthDay, undefined], [0xFF, 0xFF, undefined, undefined]] as const) {
+    for (const [date, battery, dateFormat, batteryIconAlways] of [
+      [0x02, 0x00, undefined, false],
+      [
+        0x00,
+        0xFE,
+        MeterProDateFormat.MonthDay,
+        undefined,
+      ],
+      [0xFF, 0xFF, undefined, undefined],
+    ] as const) {
       const response = hex(DISPLAY_SETTINGS)
       response[17] = date
       response[19] = battery
-      const settings = await meter(WoSensorTHPro, [response.toString('hex')]).device.getDisplaySettings()
+      const settings = await meter(WoSensorTHPro, [
+        response.toString('hex'),
+      ]).device.getDisplaySettings()
       expect(settings).toMatchObject({ dataUpdateInterval: 600 })
       expect(settings.dateFormat).toBe(dateFormat)
       expect(settings.batteryIconAlways).toBe(batteryIconAlways)
     }
 
-    const older = await meter(WoSensorTHPro, [DISPLAY_SETTINGS.slice(0, 30)]).device.getDisplaySettings()
+    const older = await meter(WoSensorTHPro, [
+      DISPLAY_SETTINGS.slice(0, 30),
+    ]).device.getDisplaySettings()
     expect(older.bottom.sourceMac).toBe('D4:E5:F6:A1:B2:C3')
     expect([older.dataUpdateInterval, older.dateFormat, older.batteryIconAlways]).toEqual([undefined, undefined, undefined])
   })
@@ -389,7 +608,10 @@ describe('meter Pro display and calibration settings (pySwitchbot 3.14.0, test_m
     expect((await meter(WoSensorTHPro, ['011257000000000000aabbccddeeff0258010101']).device.getDisplaySettings()).bottom.source).toBe(7)
     const icons = await meter(WoSensorTHPro, ['013053000000000000aabbccddeeff0258010101']).device.getDisplaySettings()
     expect([icons.middle.icon, icons.bottom.icon]).toEqual([3, undefined])
-    for (const [iconByte, middle, bottom] of [['f1', undefined, MeterProZoneIcon.Indoor], ['2f', MeterProZoneIcon.Outdoor, undefined]] as const) {
+    for (const [iconByte, middle, bottom] of [
+      ['f1', undefined, MeterProZoneIcon.Indoor],
+      ['2f', MeterProZoneIcon.Outdoor, undefined],
+    ] as const) {
       const settings = await meter(WoSensorTHPro, [`01${iconByte}${DISPLAY_SETTINGS.slice(4)}`]).device.getDisplaySettings()
       expect([settings.middle.icon, settings.bottom.icon]).toEqual([middle, bottom])
     }
@@ -405,11 +627,41 @@ describe('meter Pro display and calibration settings (pySwitchbot 3.14.0, test_m
 
   it('sets a display zone', async () => {
     const cases: Array<[MeterProDisplayZone, MeterProDisplaySource, string | undefined, MeterProZoneIcon | undefined, string]> = [
-      [MeterProDisplayZone.Bottom, MeterProDisplaySource.IndoorOutdoorMeter, 'D4:E5:F6:A1:B2:C3', MeterProZoneIcon.Outdoor, '570f680701020203d4e5f6a1b2c3'],
-      [MeterProDisplayZone.Bottom, MeterProDisplaySource.Network, undefined, MeterProZoneIcon.Outdoor, '570f680701020206000000000000'],
-      [MeterProDisplayZone.Bottom, MeterProDisplaySource.None, undefined, undefined, '570f68070102ff00000000000000'],
-      [MeterProDisplayZone.Middle, MeterProDisplaySource.MeterPro, undefined, MeterProZoneIcon.Indoor, '570f680701010105000000000000'],
-      [MeterProDisplayZone.Middle, MeterProDisplaySource.MeterPlus, 'aa-bb-cc-dd-ee-ff', undefined, '570f68070101ff02aabbccddeeff'],
+      [
+        MeterProDisplayZone.Bottom,
+        MeterProDisplaySource.IndoorOutdoorMeter,
+        'D4:E5:F6:A1:B2:C3',
+        MeterProZoneIcon.Outdoor,
+        '570f680701020203d4e5f6a1b2c3',
+      ],
+      [
+        MeterProDisplayZone.Bottom,
+        MeterProDisplaySource.Network,
+        undefined,
+        MeterProZoneIcon.Outdoor,
+        '570f680701020206000000000000',
+      ],
+      [
+        MeterProDisplayZone.Bottom,
+        MeterProDisplaySource.None,
+        undefined,
+        undefined,
+        '570f68070102ff00000000000000',
+      ],
+      [
+        MeterProDisplayZone.Middle,
+        MeterProDisplaySource.MeterPro,
+        undefined,
+        MeterProZoneIcon.Indoor,
+        '570f680701010105000000000000',
+      ],
+      [
+        MeterProDisplayZone.Middle,
+        MeterProDisplaySource.MeterPlus,
+        'aa-bb-cc-dd-ee-ff',
+        undefined,
+        '570f68070101ff02aabbccddeeff',
+      ],
     ]
     for (const [zone, source, mac, icon, payload] of cases) {
       const { device, sent } = meter()
@@ -434,23 +686,74 @@ describe('meter Pro display and calibration settings (pySwitchbot 3.14.0, test_m
 
   it('sets the zone icons, update interval, date format, battery icon and unit', async () => {
     const cases: Array<[(device: WoSensorTHPro) => Promise<void>, string]> = [
-      [d => d.setZoneIcons(MeterProZoneIcon.Indoor, MeterProZoneIcon.Outdoor), '570f680701030102'],
-      [d => d.setZoneIcons(undefined, MeterProZoneIcon.Indoor), '570f680701030f01'],
-      [d => d.setZoneIcons(MeterProZoneIcon.Outdoor), '570f68070103020f'],
-      [d => d.setDataUpdateInterval(300), '570f68070105012c'],
-      [d => d.setDataUpdateInterval(600), '570f680701050258'],
-      [d => d.setDataUpdateInterval(1800), '570f680701050708'],
-      [d => d.setDateFormat(MeterProDateFormat.MonthDay), '570f6807010700'],
-      [d => d.setDateFormat(MeterProDateFormat.DayMonth), '570f6807010701'],
-      [d => d.setBatteryIcon(true), '570f6807010801'],
-      [d => d.setBatteryIcon(false), '570f6807010800'],
-      [d => d.setTemperatureUnit(true), '570f6807010901'],
-      [d => d.setTemperatureUnit(false), '570f6807010900'],
-      [d => d.setButtonFunctions(true, false), '570f680701060000'],
-      [d => d.setButtonFunctions(false, true), '570f680701060101'],
-      [d => d.setButtonFunctions(undefined, true), '570f68070106ff01'],
-      [d => d.setButtonFunctions(false), '570f6807010601ff'],
-      [d => d.setDisplayZone(2, 3, 'D4:E5:F6:A1:B2:C3', 2), '570f680701020203d4e5f6a1b2c3'],
+      [
+        d => d.setZoneIcons(MeterProZoneIcon.Indoor, MeterProZoneIcon.Outdoor),
+        '570f680701030102',
+      ],
+      [
+        d => d.setZoneIcons(undefined, MeterProZoneIcon.Indoor),
+        '570f680701030f01',
+      ],
+      [
+        d => d.setZoneIcons(MeterProZoneIcon.Outdoor),
+        '570f68070103020f',
+      ],
+      [
+        d => d.setDataUpdateInterval(300),
+        '570f68070105012c',
+      ],
+      [
+        d => d.setDataUpdateInterval(600),
+        '570f680701050258',
+      ],
+      [
+        d => d.setDataUpdateInterval(1800),
+        '570f680701050708',
+      ],
+      [
+        d => d.setDateFormat(MeterProDateFormat.MonthDay),
+        '570f6807010700',
+      ],
+      [
+        d => d.setDateFormat(MeterProDateFormat.DayMonth),
+        '570f6807010701',
+      ],
+      [
+        d => d.setBatteryIcon(true),
+        '570f6807010801',
+      ],
+      [
+        d => d.setBatteryIcon(false),
+        '570f6807010800',
+      ],
+      [
+        d => d.setTemperatureUnit(true),
+        '570f6807010901',
+      ],
+      [
+        d => d.setTemperatureUnit(false),
+        '570f6807010900',
+      ],
+      [
+        d => d.setButtonFunctions(true, false),
+        '570f680701060000',
+      ],
+      [
+        d => d.setButtonFunctions(false, true),
+        '570f680701060101',
+      ],
+      [
+        d => d.setButtonFunctions(undefined, true),
+        '570f68070106ff01',
+      ],
+      [
+        d => d.setButtonFunctions(false),
+        '570f6807010601ff',
+      ],
+      [
+        d => d.setDisplayZone(2, 3, 'D4:E5:F6:A1:B2:C3', 2),
+        '570f680701020203d4e5f6a1b2c3',
+      ],
     ]
     for (const [call, payload] of cases) {
       for (const MeterType of [WoSensorTHPro, WoSensorTHProCO2]) {
@@ -516,7 +819,12 @@ describe('meter Pro display and calibration settings (pySwitchbot 3.14.0, test_m
       expect(Object.is(calibration.temperature, -0) || Object.is(calibration.humidity, -0)).toBe(false)
       expect(sent()).toEqual(['570f6903'])
     }
-    for (const response of ['0180800a', '0180e400', '01806400', '018080fa']) {
+    for (const response of [
+      '0180800a',
+      '0180e400',
+      '01806400',
+      '018080fa',
+    ]) {
       await expect(meter(WoSensorTHPro, [response]).device.getCalibration()).rejects.toThrow('Invalid calibration response')
     }
     await expect(meter(WoSensorTHPro, ['0101']).device.getCalibration()).rejects.toThrow(SwitchbotOperationError)
@@ -536,7 +844,15 @@ describe('meter Pro display and calibration settings (pySwitchbot 3.14.0, test_m
       await device.setCalibration(temperature, humidity)
       expect(sent()).toEqual([payload])
     }
-    for (const [temperature, humidity] of [[128, 0], [-128, 0], [0, 100], [0, -100], [0, true], [0, 0.5], [0, '1']]) {
+    for (const [temperature, humidity] of [
+      [128, 0],
+      [-128, 0],
+      [0, 100],
+      [0, -100],
+      [0, true],
+      [0, 0.5],
+      [0, '1'],
+    ]) {
       const { device, sendBLECommand } = meter()
       await expect(device.setCalibration(temperature as any, humidity as any)).rejects.toThrow(SwitchbotOperationError)
       expect(sendBLECommand).not.toHaveBeenCalled()
@@ -563,36 +879,104 @@ describe('meter Pro display and calibration settings (pySwitchbot 3.14.0, test_m
 describe('meter Pro comfort and alarm settings (pySwitchbot 3.15.0, test_meter_pro_settings.py)', () => {
   it('reads the comfort level', async () => {
     for (const [MeterType, response, expected] of [
-      [WoSensorTHPro, '01009c4600921e00', { custom: false, temperatureLowC: 18, temperatureHighC: 28, humidityLow: 30, humidityHigh: 70, status: MeterProComfortStatus.Comfortable }],
-      [WoSensorTHProCO2, '010180e3730080fe', { custom: true, temperatureLowC: -0.3, temperatureHighC: 0.7, humidityLow: 0, humidityHigh: 99, status: MeterProComfortStatus.Wet }],
+      [
+        WoSensorTHPro,
+        '01009c4600921e00',
+        {
+          custom: false,
+          temperatureLowC: 18,
+          temperatureHighC: 28,
+          humidityLow: 30,
+          humidityHigh: 70,
+          status: MeterProComfortStatus.Comfortable,
+        },
+      ],
+      [
+        WoSensorTHProCO2,
+        '010180e3730080fe',
+        {
+          custom: true,
+          temperatureLowC: -0.3,
+          temperatureHighC: 0.7,
+          humidityLow: 0,
+          humidityHigh: 99,
+          status: MeterProComfortStatus.Wet,
+        },
+      ],
     ] as const) {
       const { device, sent } = meter(MeterType, [response])
       await expect(device.getComfortLevel()).resolves.toEqual(expected)
       expect(sent()).toEqual(['570f69020101'])
     }
-    for (const response of ['02', '01', '01029c4600921e00', '01009c460a921e00', '01009c6400921e00']) {
+    for (const response of [
+      '02',
+      '01',
+      '01029c4600921e00',
+      '01009c460a921e00',
+      '01009c6400921e00',
+    ]) {
       await expect(meter(WoSensorTHPro, [response]).device.getComfortLevel()).rejects.toThrow(SwitchbotOperationError)
     }
   })
 
   it('sets the comfort level', async () => {
     for (const [limits, custom, payload] of [
-      [[0.5, 22.34, 40, 82], true, '889652358028'],
-      [[-0.5, 0.66, 0, 99], true, '888063750000'],
-      [[18.0, 28.0, 30, 70], false, '809c4600921e'],
+      [
+        [0.5, 22.34, 40, 82],
+        true,
+        '889652358028',
+      ],
+      [
+        [-0.5, 0.66, 0, 99],
+        true,
+        '888063750000',
+      ],
+      [
+        [18.0, 28.0, 30, 70],
+        false,
+        '809c4600921e',
+      ],
     ] as const) {
       const { device, sent } = meter()
       await device.setComfortLevel(limits[0], limits[1], limits[2], limits[3], { custom })
       expect(sent()).toEqual([`570f680201${payload}`])
     }
     for (const [limits, custom, message] of [
-      [[-128, 28, 30, 70], true, 'Temperature must be'],
-      [[true, 28, 30, 70], true, 'Temperature must be'],
-      [[18.01, 18.04, 30, 70], true, 'Lower comfort limits'],
-      [[18, 28, 30, 100], true, 'Humidity limits'],
-      [[18, 28, true, 70], true, 'Humidity limits'],
-      [[18, 28, 70, 70], true, 'Lower comfort limits'],
-      [[18, 28, 30, 70], 1, 'custom must be a boolean'],
+      [
+        [-128, 28, 30, 70],
+        true,
+        'Temperature must be',
+      ],
+      [
+        [true, 28, 30, 70],
+        true,
+        'Temperature must be',
+      ],
+      [
+        [18.01, 18.04, 30, 70],
+        true,
+        'Lower comfort limits',
+      ],
+      [
+        [18, 28, 30, 100],
+        true,
+        'Humidity limits',
+      ],
+      [
+        [18, 28, true, 70],
+        true,
+        'Humidity limits',
+      ],
+      [
+        [18, 28, 70, 70],
+        true,
+        'Lower comfort limits',
+      ],
+      [
+        [18, 28, 30, 70],
+        1,
+        'custom must be a boolean',
+      ],
     ] as const) {
       const { device, sendBLECommand } = meter()
       await expect((device.setComfortLevel as any)(...limits, { custom })).rejects.toThrow(message)
@@ -603,9 +987,24 @@ describe('meter Pro comfort and alarm settings (pySwitchbot 3.15.0, test_meter_p
 
   it('reads the alarm settings', async () => {
     for (const [MeterType, response, mode, volume] of [
-      [WoSensorTHPro, '010000', MeterProAlarmMode.Disabled, undefined],
-      [WoSensorTHProCO2, '010402', MeterProAlarmMode.SoundAndFlash, MeterProAlarmVolume.High],
-      [WoSensorTHPro, '01ff01', MeterProAlarmMode.FlashOnly, undefined],
+      [
+        WoSensorTHPro,
+        '010000',
+        MeterProAlarmMode.Disabled,
+        undefined,
+      ],
+      [
+        WoSensorTHProCO2,
+        '010402',
+        MeterProAlarmMode.SoundAndFlash,
+        MeterProAlarmVolume.High,
+      ],
+      [
+        WoSensorTHPro,
+        '01ff01',
+        MeterProAlarmMode.FlashOnly,
+        undefined,
+      ],
     ] as const) {
       const { device, sent } = meter(MeterType, [response])
       await expect(device.getAlarmSettings()).resolves.toEqual({ mode, volume })
@@ -628,7 +1027,10 @@ describe('meter Pro comfort and alarm settings (pySwitchbot 3.15.0, test_meter_p
       await device.setAlarmSettings(mode, volume)
       expect(sent()).toEqual([`570f680204${payload}`])
     }
-    for (const [mode, volume, message] of [[true, undefined, 'mode must be'], [MeterProAlarmMode.Disabled, 5, 'volume must be']] as const) {
+    for (const [mode, volume, message] of [
+      [true, undefined, 'mode must be'],
+      [MeterProAlarmMode.Disabled, 5, 'volume must be'],
+    ] as const) {
       const { device, sendBLECommand } = meter()
       await expect(device.setAlarmSettings(mode as any, volume as any)).rejects.toThrow(message)
       expect(sendBLECommand).not.toHaveBeenCalled()
@@ -668,30 +1070,79 @@ describe('meter Pro comfort and alarm settings (pySwitchbot 3.15.0, test_meter_p
     ] as const) {
       await expect(meter(WoSensorTHPro, [response]).device.getTemperatureHumidityAlarm()).resolves.toMatchObject({ temperatureStatus, humidityStatus })
     }
-    for (const response of ['02', '01000000000000', '01009c460a921e00', '01009c6400921e00']) {
+    for (const response of [
+      '02',
+      '01000000000000',
+      '01009c460a921e00',
+      '01009c6400921e00',
+    ]) {
       await expect(meter(WoSensorTHPro, [response]).device.getTemperatureHumidityAlarm()).rejects.toThrow(SwitchbotOperationError)
     }
   })
 
   it('sets the temperature and humidity alarm', async () => {
     for (const [mode, limits, payload] of [
-      [THAlarm.Disabled, [0, 0, 0, 0], '008000008000'],
-      [THAlarm.TemperatureHigh | THAlarm.HumidityHigh, [-0.5, 23.34, 20, 39], '229727350014'],
-      [THAlarm.TemperatureInRange | THAlarm.HumidityInRange, [0.5, 0.5, 0, 99], '448063558000'],
+      [
+        THAlarm.Disabled,
+        [0, 0, 0, 0],
+        '008000008000',
+      ],
+      [
+        THAlarm.TemperatureHigh | THAlarm.HumidityHigh,
+        [-0.5, 23.34, 20, 39],
+        '229727350014',
+      ],
+      [
+        THAlarm.TemperatureInRange | THAlarm.HumidityInRange,
+        [0.5, 0.5, 0, 99],
+        '448063558000',
+      ],
     ] as const) {
       const { device, sent } = meter()
       await device.setTemperatureHumidityAlarm(mode, limits[0], limits[1], limits[2], limits[3])
       expect(sent()).toEqual([`570f680201${payload}`])
     }
     for (const [mode, limits, message] of [
-      [true, [18, 28, 30, 70], 'Invalid temperature and humidity alarm mode'],
-      [0x88, [18, 28, 30, 70], 'Invalid temperature and humidity alarm mode'],
-      [0x08, [18, 28, 30, 70], 'Invalid temperature and humidity alarm mode'],
-      [THAlarm.Disabled, [-128, 28, 30, 70], 'Temperature must be'],
-      [THAlarm.Disabled, [18, 28, true, 70], 'Humidity limits'],
-      [THAlarm.Disabled, [18, 28, 30, 100], 'Humidity limits'],
-      [THAlarm.TemperatureInRange, [28, 18, 30, 70], 'Lower in-range alarm limits'],
-      [THAlarm.HumidityInRange, [18, 28, 70, 30], 'Lower in-range alarm limits'],
+      [
+        true,
+        [18, 28, 30, 70],
+        'Invalid temperature and humidity alarm mode',
+      ],
+      [
+        0x88,
+        [18, 28, 30, 70],
+        'Invalid temperature and humidity alarm mode',
+      ],
+      [
+        0x08,
+        [18, 28, 30, 70],
+        'Invalid temperature and humidity alarm mode',
+      ],
+      [
+        THAlarm.Disabled,
+        [-128, 28, 30, 70],
+        'Temperature must be',
+      ],
+      [
+        THAlarm.Disabled,
+        [18, 28, true, 70],
+        'Humidity limits',
+      ],
+      [
+        THAlarm.Disabled,
+        [18, 28, 30, 100],
+        'Humidity limits',
+      ],
+      [
+        THAlarm.TemperatureInRange,
+        [28, 18, 30, 70],
+        'Lower in-range alarm limits',
+      ],
+      [
+        THAlarm.HumidityInRange,
+        [18, 28, 70, 30],
+        'Lower in-range alarm limits',
+      ],
     ] as const) {
       const { device, sendBLECommand } = meter()
       await expect((device.setTemperatureHumidityAlarm as any)(mode, ...limits)).rejects.toThrow(message)
@@ -708,7 +1159,12 @@ describe('meter Pro comfort and alarm settings (pySwitchbot 3.15.0, test_meter_p
       ['01840578019003', 0x84, MeterProCO2AlarmStatus.InRange],
     ] as const) {
       const { device, sent } = meter<WoSensorTHProCO2>(WoSensorTHProCO2, [response])
-      await expect(device.getCo2Alarm()).resolves.toEqual({ mode, lowPpm: 400, highPpm: 1400, status })
+      await expect(device.getCo2Alarm()).resolves.toEqual({
+        mode,
+        lowPpm: 400,
+        highPpm: 1400,
+        status,
+      })
       expect(sent()).toEqual(['570f69020301'])
     }
     for (const response of ['02', '010005780190']) {
@@ -731,13 +1187,48 @@ describe('meter Pro comfort and alarm settings (pySwitchbot 3.15.0, test_meter_p
       expect(sent()).toEqual([`570f68020301${payload}`])
     }
     for (const [mode, low, high, message] of [
-      [true, 400, 1400, 'Invalid CO2 alarm mode'],
-      [0x10, 400, 1400, 'Invalid CO2 alarm mode'],
-      [Low, true, 1400, 'unsigned 16-bit integers'],
-      [Low, -1, 1400, 'unsigned 16-bit integers'],
-      [Low, 400, 0x10000, 'unsigned 16-bit integers'],
-      [Low, 400, 1400.5, 'unsigned 16-bit integers'],
-      [InRange, 1400, 400, 'Lower CO2 alarm limit'],
+      [
+        true,
+        400,
+        1400,
+        'Invalid CO2 alarm mode',
+      ],
+      [
+        0x10,
+        400,
+        1400,
+        'Invalid CO2 alarm mode',
+      ],
+      [
+        Low,
+        true,
+        1400,
+        'unsigned 16-bit integers',
+      ],
+      [
+        Low,
+        -1,
+        1400,
+        'unsigned 16-bit integers',
+      ],
+      [
+        Low,
+        400,
+        0x10000,
+        'unsigned 16-bit integers',
+      ],
+      [
+        Low,
+        400,
+        1400.5,
+        'unsigned 16-bit integers',
+      ],
+      [
+        InRange,
+        1400,
+        400,
+        'Lower CO2 alarm limit',
+      ],
     ] as const) {
       const { device, sendBLECommand } = meter<WoSensorTHProCO2>(WoSensorTHProCO2)
       await expect(device.setCo2Alarm(mode as any, low as any, high)).rejects.toThrow(message)

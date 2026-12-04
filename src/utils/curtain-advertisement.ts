@@ -38,7 +38,9 @@ export function parseCurtainAdvertisement(data: Buffer | undefined, mfr: Buffer 
     batteryByte = mfr[12]
   } else if (mfr && mfr.length >= 11) {
     deviceData = mfr.subarray(8, 11)
-    batteryByte = data && data.length >= 3 ? data[2] : undefined
+    batteryByte = data && data.length >= 3
+      ? data[2]
+      : undefined
   } else if (data && data.length >= 6) {
     deviceData = data.subarray(3, 6)
     batteryByte = data[2]
@@ -51,7 +53,11 @@ export function parseCurtainAdvertisement(data: Buffer | undefined, mfr: Buffer 
     inMotion: (deviceData[0] & 0x80) !== 0,
     lightLevel: (deviceData[1] >> 4) & 0x0F,
     deviceChain: deviceData[1] & 0x07,
-    calibration: data && data.length >= 2 ? (data[1] & 0x40) !== 0 : undefined,
-    battery: batteryByte === undefined ? undefined : batteryByte & 0x7F,
+    calibration: data && data.length >= 2
+      ? (data[1] & 0x40) !== 0
+      : undefined,
+    battery: batteryByte === undefined
+      ? undefined
+      : batteryByte & 0x7F,
   }
 }

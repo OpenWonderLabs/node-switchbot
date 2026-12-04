@@ -87,7 +87,10 @@ describe('parseSensorAdvertisement (pySwitchbot fixtures)', () => {
 
 describe('switchBotManufacturerPayload', () => {
   it('strips the SwitchBot company ID', () => {
-    expect(switchBotManufacturerPayload(Buffer.concat([COMPANY_ID, hex('aabb')]))?.toString('hex')).toBe('aabb')
+    expect(switchBotManufacturerPayload(Buffer.concat([
+      COMPANY_ID,
+      hex('aabb'),
+    ]))?.toString('hex')).toBe('aabb')
   })
 
   it('ignores other vendors', () => {

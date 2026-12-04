@@ -79,7 +79,9 @@ export class WoBlindTilt extends SwitchBotDevice implements BlindTiltCommands {
    */
   static toAPIPosition(position: number): string {
     const pos = Math.round(clamp(position, 0, 100))
-    return pos <= 50 ? `down;${pos * 2}` : `up;${(100 - pos) * 2}`
+    return pos <= 50
+      ? `down;${pos * 2}`
+      : `up;${(100 - pos) * 2}`
   }
 
   private _lastPosition?: number
@@ -88,7 +90,9 @@ export class WoBlindTilt extends SwitchBotDevice implements BlindTiltCommands {
     return this.getStatusWithFallback<BlindTiltStatus>(
       (bleData) => {
         let direction: 'opening' | 'closing' | undefined
-        const position = typeof bleData.position === 'number' ? bleData.position : 0
+        const position = typeof bleData.position === 'number'
+          ? bleData.position
+          : 0
         let calibrated: boolean | undefined
         if (bleData.rawData && Buffer.isBuffer(bleData.rawData) && bleData.rawData.length > 3) {
           calibrated = (bleData.rawData[3] & 0x40) !== 0
@@ -119,7 +123,9 @@ export class WoBlindTilt extends SwitchBotDevice implements BlindTiltCommands {
       },
       (apiStatus) => {
         let direction: 'opening' | 'closing' | undefined
-        const position = typeof apiStatus.slidePosition === 'number' ? apiStatus.slidePosition : 0
+        const position = typeof apiStatus.slidePosition === 'number'
+          ? apiStatus.slidePosition
+          : 0
         if (typeof this._lastPosition === 'number') {
           if (position > this._lastPosition) {
             direction = 'opening'

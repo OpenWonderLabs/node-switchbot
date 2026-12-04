@@ -84,7 +84,9 @@ export class FallbackHandlerManager {
   async emit(event: FallbackEvent): Promise<void> {
     // Sort handlers by priority (descending)
 
-    const sortedHandlers = [...this.handlers.entries()].sort((a, b) => b[1].priority - a[1].priority)
+    const sortedHandlers = [
+      ...this.handlers.entries(),
+    ].sort((a, b) => b[1].priority - a[1].priority)
 
     this.logger.debug(`Emitting fallback event to ${sortedHandlers.length} handlers`, {
       device: event.deviceId,

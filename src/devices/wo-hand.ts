@@ -141,7 +141,9 @@ export class WoHand extends DeviceOverrideStateDuringConnection implements BotCo
    * Set Bot mode
    */
   async setMode(mode: 'press' | 'switch'): Promise<import('../types/index.js').CommandResult> {
-    const modeByte = mode === 'switch' ? 0x01 : 0x00
+    const modeByte = mode === 'switch'
+      ? 0x01
+      : 0x00
     return this.sendCommand(
       [...DEVICE_COMMANDS.BOT.SET_MODE, modeByte],
       'setMode',
@@ -156,7 +158,9 @@ export class WoHand extends DeviceOverrideStateDuringConnection implements BotCo
     const result = await this.sendBLECommand([0x57, 0x02], false, { validateResponse: false })
     const reply: Buffer | undefined = result.data
     if (!result.success || !reply || reply[0] !== 0x01 || reply.length < 10) {
-      throw new Error(`Unable to get the Bot's mode settings${result.error ? `: ${result.error}` : ''}`)
+      throw new Error(`Unable to get the Bot's mode settings${result.error
+        ? `: ${result.error}`
+        : ''}`)
     }
     return {
       strength: reply[3],

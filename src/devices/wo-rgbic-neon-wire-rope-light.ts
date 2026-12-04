@@ -17,7 +17,9 @@ export class WoRGBICNeonWireRopeLight extends SwitchBotDevice {
         power: bleData.state ? 'on' : 'off',
         brightness: bleData.brightness,
         colorTemperature: bleData.colorTemperature,
-        color: bleData.red !== undefined ? { r: bleData.red, g: bleData.green, b: bleData.blue } : undefined,
+        color: bleData.red !== undefined
+          ? { r: bleData.red, g: bleData.green, b: bleData.blue }
+          : undefined,
       }),
       apiStatus => ({
         deviceId: this.info.id,
@@ -109,7 +111,12 @@ export class WoRGBICNeonWireRopeLight extends SwitchBotDevice {
    */
   async setColorTemperature(temperature: number): Promise<boolean> {
     if (this.hasBLE()) {
-      const command = Buffer.from([0x57, 0x04, temperature & 0xFF, (temperature >> 8) & 0xFF])
+      const command = Buffer.from([
+        0x57,
+        0x04,
+        temperature & 0xFF,
+        (temperature >> 8) & 0xFF,
+      ])
       const result = await this.sendCommand(command, 'setColorTemperature', temperature)
       if (result.success) {
         return true

@@ -37,7 +37,12 @@ function createPeripheral(events: string[], options: { address?: string, subscri
     connectable: true,
     advertisement: {
       manufacturerData: MANUFACTURER_DATA,
-      serviceData: [{ uuid: 'fd3d', data: Buffer.from([0x48, 0x00, 0x50]) }],
+      serviceData: [
+        {
+          uuid: 'fd3d',
+          data: Buffer.from([0x48, 0x00, 0x50]),
+        },
+      ],
     },
     connect: (callback: (error?: Error) => void) => callback(),
     disconnect: (callback: () => void) => callback(),
@@ -74,7 +79,13 @@ describe('bLEScanner on macOS-style peripherals', () => {
 
 describe('bLEConnection on macOS-style peripherals', () => {
   it('connects by MAC using manufacturer data when peripheral.address is empty', async () => {
-    const connection = new BLEConnection({ noble: { peripherals: [createPeripheral([])] } })
+    const connection = new BLEConnection({
+      noble: {
+        peripherals: [
+          createPeripheral([]),
+        ],
+      },
+    })
 
     await expect(connection.connect(MAC)).resolves.toBeUndefined()
 
@@ -82,7 +93,13 @@ describe('bLEConnection on macOS-style peripherals', () => {
   })
 
   it('falls back to manufacturer data when peripheral.address is not a valid MAC', async () => {
-    const connection = new BLEConnection({ noble: { peripherals: [createPeripheral([], { address: 'unknown' })] } })
+    const connection = new BLEConnection({
+      noble: {
+        peripherals: [
+          createPeripheral([], { address: 'unknown' }),
+        ],
+      },
+    })
 
     await expect(connection.connect(MAC)).resolves.toBeUndefined()
   })
@@ -91,7 +108,13 @@ describe('bLEConnection on macOS-style peripherals', () => {
 describe('bLEConnection command writes', () => {
   it('enables notifications before writing a command', async () => {
     const events: string[] = []
-    const connection = new BLEConnection({ noble: { peripherals: [createPeripheral(events, { address: MAC })] } })
+    const connection = new BLEConnection({
+      noble: {
+        peripherals: [
+          createPeripheral(events, { address: MAC }),
+        ],
+      },
+    })
 
     await connection.write(MAC, Buffer.from([0x57, 0x01, 0x00]))
 
@@ -101,8 +124,15 @@ describe('bLEConnection command writes', () => {
 
   it('still writes when enabling notifications fails', async () => {
     const events: string[] = []
-    const peripheral = createPeripheral(events, { address: MAC, subscribeError: new Error('CCCD write rejected') })
-    const connection = new BLEConnection({ noble: { peripherals: [peripheral] } })
+    const peripheral = createPeripheral(events, {
+      address: MAC,
+      subscribeError: new Error('CCCD write rejected'),
+    })
+    const connection = new BLEConnection({
+      noble: {
+        peripherals: [peripheral],
+      },
+    })
 
     await connection.write(MAC, Buffer.from([0x57, 0x01, 0x00]))
 
@@ -112,7 +142,11 @@ describe('bLEConnection command writes', () => {
 
   it('delivers notifications that arrive while subscribing', async () => {
     const peripheral = createPeripheral([], { address: MAC })
-    const connection = new BLEConnection({ noble: { peripherals: [peripheral] } })
+    const connection = new BLEConnection({
+      noble: {
+        peripherals: [peripheral],
+      },
+    })
     await connection.connect(MAC)
 
     const notifyChar = new EventEmitter() as any
@@ -132,13 +166,22 @@ describe('bLEConnection command writes', () => {
   })
 
   it('keeps a handler registered by an earlier call when a later subscribe fails', async () => {
-    const connection = new BLEConnection({ noble: { peripherals: [createPeripheral([], { address: MAC })] } })
+    const connection = new BLEConnection({
+      noble: {
+        peripherals: [
+          createPeripheral([], { address: MAC }),
+        ],
+      },
+    })
     const handler = () => {}
     await connection.connect(MAC)
     await connection.subscribeNotifications(MAC, handler)
 
     const chars = (connection as any).characteristics.get('f6:3c:16:b9:e7:24')
-    const failingNotify = { ...chars.notify, subscribe: (callback: (error: Error | null) => void) => callback(new Error('CCCD write rejected')) }
+    const failingNotify = {
+      ...chars.notify,
+      subscribe: (callback: (error: Error | null) => void) => callback(new Error('CCCD write rejected')),
+    }
     ;(connection as any).characteristics.set('f6:3c:16:b9:e7:24', { ...chars, notify: failingNotify })
     await expect(connection.subscribeNotifications(MAC, handler)).rejects.toThrow('CCCD write rejected')
 
@@ -147,8 +190,15 @@ describe('bLEConnection command writes', () => {
   })
 
   it('shares one subscription between concurrent callers (noble keeps only the latest pending callback)', async () => {
-    const peripheral = createPeripheral([], { address: MAC, subscribeError: new Error('connect-time subscribe failed') })
-    const connection = new BLEConnection({ noble: { peripherals: [peripheral] } })
+    const peripheral = createPeripheral([], {
+      address: MAC,
+      subscribeError: new Error('connect-time subscribe failed'),
+    })
+    const connection = new BLEConnection({
+      noble: {
+        peripherals: [peripheral],
+      },
+    })
     await connection.connect(MAC)
 
     let pendingCallback: ((error: Error | null) => void) | undefined
@@ -174,8 +224,15 @@ describe('bLEConnection command writes', () => {
   })
 
   it('does not register a notification handler when subscribing fails', async () => {
-    const peripheral = createPeripheral([], { address: MAC, subscribeError: new Error('CCCD write rejected') })
-    const connection = new BLEConnection({ noble: { peripherals: [peripheral] } })
+    const peripheral = createPeripheral([], {
+      address: MAC,
+      subscribeError: new Error('CCCD write rejected'),
+    })
+    const connection = new BLEConnection({
+      noble: {
+        peripherals: [peripheral],
+      },
+    })
     const handler = () => {}
 
     await connection.connect(MAC)

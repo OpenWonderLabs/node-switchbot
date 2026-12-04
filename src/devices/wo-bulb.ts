@@ -22,7 +22,9 @@ export class WoBulb extends SwitchBotDevice implements BulbCommands {
    * Encrypts a command if encryption is required for this device
    */
   private maybeEncryptCommand(cmd: Buffer | readonly number[]): Buffer {
-    const arr = Buffer.isBuffer(cmd) ? cmd : Buffer.from([...cmd])
+    const arr = Buffer.isBuffer(cmd)
+      ? cmd
+      : Buffer.from([...cmd])
     // With a key id the BLE transport encrypts (pySwitchbot protocol); do not encrypt twice
     if (this.info.keyId) {
       return arr
@@ -43,7 +45,10 @@ export class WoBulb extends SwitchBotDevice implements BulbCommands {
     }
     try {
       // Try to turn on with encryption; if the key is wrong, device will reject or return invalid data
-      const command = this.maybeEncryptCommand([...DEVICE_COMMANDS.BULB.BASE, ...DEVICE_COMMANDS.BULB.TURN_ON])
+      const command = this.maybeEncryptCommand([
+        ...DEVICE_COMMANDS.BULB.BASE,
+        ...DEVICE_COMMANDS.BULB.TURN_ON,
+      ])
       const result = await this.sendCommand(command, 'verifyEncryptionKey')
       if (!result.success) {
         throw new Error('Encryption key verification failed: device did not accept encrypted command')
@@ -58,7 +63,10 @@ export class WoBulb extends SwitchBotDevice implements BulbCommands {
    * Turn on
    */
   async turnOn(): Promise<boolean> {
-    const command = this.maybeEncryptCommand([...DEVICE_COMMANDS.BULB.BASE, ...DEVICE_COMMANDS.BULB.TURN_ON])
+    const command = this.maybeEncryptCommand([
+      ...DEVICE_COMMANDS.BULB.BASE,
+      ...DEVICE_COMMANDS.BULB.TURN_ON,
+    ])
     const result = await this.sendCommand(command, 'turnOn')
     return result.success
   }
@@ -67,7 +75,10 @@ export class WoBulb extends SwitchBotDevice implements BulbCommands {
    * Turn off
    */
   async turnOff(): Promise<boolean> {
-    const command = this.maybeEncryptCommand([...DEVICE_COMMANDS.BULB.BASE, ...DEVICE_COMMANDS.BULB.TURN_OFF])
+    const command = this.maybeEncryptCommand([
+      ...DEVICE_COMMANDS.BULB.BASE,
+      ...DEVICE_COMMANDS.BULB.TURN_OFF,
+    ])
     const result = await this.sendCommand(command, 'turnOff')
     return result.success
   }
@@ -78,7 +89,11 @@ export class WoBulb extends SwitchBotDevice implements BulbCommands {
   async setBrightness(brightness: number): Promise<boolean> {
     const clampedBrightness = clamp(brightness, 0, 100)
 
-    const bleCommand = [...DEVICE_COMMANDS.BULB.BASE, ...DEVICE_COMMANDS.BULB.SET_BRIGHTNESS, clampedBrightness]
+    const bleCommand = [
+      ...DEVICE_COMMANDS.BULB.BASE,
+      ...DEVICE_COMMANDS.BULB.SET_BRIGHTNESS,
+      clampedBrightness,
+    ]
     const command = this.maybeEncryptCommand(bleCommand)
     const result = await this.sendCommand(command, 'setBrightness', clampedBrightness)
     return result.success
@@ -92,7 +107,11 @@ export class WoBulb extends SwitchBotDevice implements BulbCommands {
 
     // Convert to bytes for BLE
     const tempBytes = [(clampedTemp >> 8) & 0xFF, clampedTemp & 0xFF]
-    const bleCommand = [...DEVICE_COMMANDS.BULB.BASE, ...DEVICE_COMMANDS.BULB.SET_COLOR_TEMP, ...tempBytes]
+    const bleCommand = [
+      ...DEVICE_COMMANDS.BULB.BASE,
+      ...DEVICE_COMMANDS.BULB.SET_COLOR_TEMP,
+      ...tempBytes,
+    ]
     const command = this.maybeEncryptCommand(bleCommand)
     const result = await this.sendCommand(command, 'setColorTemperature', clampedTemp)
     return result.success
@@ -146,7 +165,13 @@ export class WoBulb extends SwitchBotDevice implements BulbCommands {
     const g = clamp(green, 0, 255)
     const b = clamp(blue, 0, 255)
 
-    const bleCommand = [...DEVICE_COMMANDS.BULB.BASE, ...DEVICE_COMMANDS.BULB.SET_RGB, r, g, b]
+    const bleCommand = [
+      ...DEVICE_COMMANDS.BULB.BASE,
+      ...DEVICE_COMMANDS.BULB.SET_RGB,
+      r,
+      g,
+      b,
+    ]
     const command = this.maybeEncryptCommand(bleCommand)
     const result = await this.sendCommand(command, 'setColor', `${r}:${g}:${b}`)
     return result.success
@@ -185,7 +210,15 @@ export class WoBulb extends SwitchBotDevice implements BulbCommands {
     }
 
     const effectSpeed = clamp(speed, 1, 100)
-    const bleCommand = [...DEVICE_COMMANDS.BULB.BASE, effectId, 0xFF, effectSpeed, 0x00, 0x00, 0x00]
+    const bleCommand = [
+      ...DEVICE_COMMANDS.BULB.BASE,
+      effectId,
+      0xFF,
+      effectSpeed,
+      0x00,
+      0x00,
+      0x00,
+    ]
     const command = this.maybeEncryptCommand(bleCommand)
     const result = await this.sendCommand(command, 'setEffect', `${effectName}:${effectSpeed}`)
     return result.success

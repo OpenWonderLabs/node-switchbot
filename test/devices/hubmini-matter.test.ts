@@ -17,7 +17,12 @@ const baseDevice = {
 
 describe('hubMini Matter', () => {
   it('maps HubMini Matter device type to WoHubMiniMatter', async () => {
-    const switchbot = new SwitchBot({ enableBLE: false, token: '', secret: '', logLevel: 0 })
+    const switchbot = new SwitchBot({
+      enableBLE: false,
+      token: '',
+      secret: '',
+      logLevel: 0,
+    })
 
     await (switchbot as any).handleAPIDiscovery({
       ...baseDevice,
@@ -29,7 +34,12 @@ describe('hubMini Matter', () => {
   })
 
   it('maps SwitchBot HubMini Matter device type to WoHubMiniMatter', async () => {
-    const switchbot = new SwitchBot({ enableBLE: false, token: '', secret: '', logLevel: 0 })
+    const switchbot = new SwitchBot({
+      enableBLE: false,
+      token: '',
+      secret: '',
+      logLevel: 0,
+    })
 
     await (switchbot as any).handleAPIDiscovery({
       ...baseDevice,
